@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launcher do carro — protótipo 1024x600</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#14171c; --panel2:#1b1f26; --line:#262b33;
+    --text:#e9edf2; --muted:#8a94a3; --accent:#d4202c; --accent2:#ff5a5f;
+    --ok:#3ecf8e; --warn:#f5a524;
+    --radius:14px;
+    --font: "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
+  }
+  /* Tema RAV4 (XA40, 2013): preto piano, grafite, iluminação azul-gelo do painel e cromado */
+  [data-theme="rav4"]{ --bg:#07090c; --panel:#11151b; --panel2:#171d25; --line:#252d38; --text:#eef3f8; --muted:#8996a6;
+    --accent:#2b8fe0; --accent2:#7cc4ff; --chrome:linear-gradient(180deg,#c9d1da,#6c7682); }
+  [data-theme="rav4"] .card{background:linear-gradient(180deg,#141920,#0f1318);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  [data-theme="rav4"] .status{border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,#5d6874,transparent) 1}
+  [data-theme="rav4"] .dk.on{background:linear-gradient(180deg,#1a2230,#121822);box-shadow:inset 0 -2px 0 var(--accent)}
+  [data-theme="rav4"] .btn.big{background:radial-gradient(circle at 50% 30%,#4aa7f2,#1a6cb3);box-shadow:0 0 14px rgba(43,143,224,.45)}
+  [data-theme="rav4"] .gauge .v{filter:drop-shadow(0 0 5px rgba(124,196,255,.6))}
+  [data-theme="rav4"] .art,[data-theme="rav4"] #pmedia .big-art{background:linear-gradient(135deg,#2b8fe0,#0c1c33 75%)}
+  .mode{font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:5px;border:1px solid currentColor;cursor:pointer}
+  .mode.eco{color:#3ecf8e} .mode.sport{color:#ff5a5f} .mode.normal{color:var(--muted)}
+  [data-theme="safira"]{ --accent:#1f6feb; --accent2:#58a6ff; --bg:#090c12; --panel:#121722; --panel2:#18202e; --line:#232c3c; }
+  [data-theme="turquesa"]{ --accent:#00a3ad; --accent2:#4fd1d9; --bg:#0a0e10; --panel:#131a1d; --panel2:#192226; --line:#24303a; }
+  [data-theme="claro"]{ --bg:#e9ecef; --panel:#fff; --panel2:#f4f6f8; --line:#d9dee4; --text:#14181d; --muted:#5e6875; --accent:#c8102e; --accent2:#e23a4f; }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;font-family:var(--font);color:var(--text);overflow:hidden;user-select:none}
+  #wrap{position:fixed;inset:0}
+  #screen{width:1024px;height:600px;background:var(--bg);position:absolute;left:50%;top:calc(50% - 12px);overflow:hidden;transform-origin:center;
+          display:grid;grid-template-rows:36px 1fr 76px;border-radius:6px;box-shadow:0 0 0 1px #222}
+
+  /* status bar */
+  .status{display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:14px;color:var(--muted)}
+  .status .l,.status .r{display:flex;gap:16px;align-items:center}
+  .status .clock{color:var(--text);font-weight:600;font-size:16px;letter-spacing:.5px}
+  .status svg{width:16px;height:16px;fill:currentColor}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+
+  /* pages */
+  main{position:relative;padding:4px 14px 10px}
+  .page{position:absolute;inset:4px 14px 10px;display:none}
+  .page.on{display:grid;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);position:relative;overflow:hidden}
+  .card h3{font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);padding:12px 14px 0}
+  .tap{cursor:pointer;transition:transform .12s, background .12s}
+  .tap:active{transform:scale(.97)}
+
+  /* HOME */
+  #home{grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
+  #nav{grid-row:1/3}
+  .map{position:absolute;inset:0;background:
+      radial-gradient(circle at 50% 62%, color-mix(in srgb,var(--accent) 18%,transparent) 0 40px, transparent 41px),
+      var(--panel2)}
+  .map svg{position:absolute;inset:0;width:100%;height:100%}
+  .turn{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:12px;align-items:center;
+        background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .turn .arrow{width:42px;height:42px;border-radius:10px;background:var(--accent);display:grid;place-items:center}
+  .turn .arrow svg{width:26px;height:26px;fill:#fff}
+  .turn b{font-size:22px} .turn small{display:block;color:var(--muted);font-size:13px}
+  .speed{position:absolute;left:12px;bottom:12px;width:86px;height:86px;border-radius:50%;background:var(--panel);border:3px solid var(--line);
+         display:grid;place-items:center;text-align:center}
+  .speed b{font-size:30px;line-height:1} .speed small{font-size:11px;color:var(--muted)}
+  .limit{position:absolute;left:84px;bottom:74px;width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid #d4202c;color:#111;font-weight:800;font-size:13px;display:grid;place-items:center}
+  .navapps{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
+  .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:13px;display:flex;gap:7px;align-items:center}
+  .pill svg{width:16px;height:16px;fill:currentColor}
+  .eta{position:absolute;right:12px;top:84px;text-align:right;font-size:13px;color:var(--muted)}
+  .eta b{color:var(--text);font-size:18px;display:block}
+
+  #media{display:grid;grid-template-columns:118px 1fr;gap:14px;padding:14px;align-items:center}
+  .art{width:118px;height:118px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#2a1b4a 70%);display:grid;place-items:center;position:relative;overflow:hidden}
+  .art svg{width:46px;height:46px;fill:rgba(255,255,255,.85)}
+  .src{font-size:11px;letter-spacing:1.2px;color:var(--accent2);text-transform:uppercase;font-weight:700;display:flex;gap:6px;align-items:center}
+  .title{font-size:19px;font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .artist{color:var(--muted);font-size:14px;margin-top:2px}
+  .bar{height:4px;border-radius:2px;background:var(--line);margin:12px 0 4px;overflow:hidden}
+  .bar i{display:block;height:100%;width:30%;background:var(--accent)}
+  .times{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .ctrls{display:flex;gap:10px;margin-top:8px;align-items:center}
+  .btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line)}
+  .btn svg{width:20px;height:20px;fill:var(--text)}
+  .btn.big{width:50px;height:50px;background:var(--accent);border:0}
+  .btn.big svg{fill:#fff;width:24px;height:24px}
+
+  #carcard{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:auto 1fr 1fr;padding-bottom:10px}
+  #carcard h3{grid-column:1/3;display:flex;justify-content:space-between;padding-right:14px}
+  .stat{padding:6px 14px;display:flex;flex-direction:column;justify-content:center}
+  .stat small{color:var(--muted);font-size:12px}
+  .stat b{font-size:26px;font-weight:600}
+  .stat b em{font-style:normal;font-size:13px;color:var(--muted);margin-left:3px;font-weight:400}
+  .mini{height:4px;border-radius:2px;background:var(--line);margin-top:5px;overflow:hidden}
+  .mini i{display:block;height:100%;background:var(--ok)}
+
+  /* MEDIA PAGE */
+  #pmedia{grid-template-columns:300px 1fr;gap:14px}
+  #pmedia .big-art{width:100%;aspect-ratio:1;border-radius:18px;background:linear-gradient(135deg,var(--accent),#2a1b4a 70%);display:grid;place-items:center}
+  #pmedia .big-art svg{width:90px;height:90px;fill:rgba(255,255,255,.85)}
+  .sources{display:flex;gap:8px;flex-wrap:wrap}
+  .sources .pill.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+  .queue{margin-top:12px;display:flex;flex-direction:column;gap:2px}
+  .queue div{display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;font-size:14px}
+  .queue div.now{background:var(--panel2);color:var(--accent2)}
+  .queue span{color:var(--muted)}
+
+  /* CAR / OBD PAGE */
+  #pcar{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr auto;gap:10px}
+  .gauge{display:grid;place-items:center;padding:8px}
+  .gauge svg{width:210px;height:190px}
+  .gauge .val{font-size:38px;font-weight:600;fill:var(--text)}
+  .gauge .unit{font-size:13px;fill:var(--muted)}
+  .obdrow{grid-column:1/4;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  .obdrow .card{padding:12px 14px}
+  .obdrow small{color:var(--muted);font-size:12px} .obdrow b{display:block;font-size:22px;margin-top:2px}
+  .badge{font-size:11px;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);font-weight:600;letter-spacing:.5px}
+
+  /* APPS */
+  #papps{grid-template-columns:repeat(6,1fr);grid-auto-rows:118px;gap:12px;align-content:start;padding-top:8px}
+  .app{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line);font-size:13px}
+  .app .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:22px}
+
+  /* CAMERA */
+  #pcam{place-items:stretch}
+  .cam{position:absolute;inset:0;border-radius:var(--radius);overflow:hidden;background:
+       linear-gradient(#3a4148 0 45%, #262b30 45%),#222}
+  .cam svg{position:absolute;inset:0;width:100%;height:100%}
+  .cam .tag{position:absolute;left:14px;top:14px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:8px;font-size:13px}
+  .cam .warn{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);padding:6px 14px;border-radius:8px;font-size:12px;color:#ddd}
+  .sensors{position:absolute;right:14px;top:14px;display:flex;gap:4px}
+  .sensors i{width:22px;height:10px;border-radius:3px;background:var(--ok)}
+
+  /* SETTINGS */
+  #pset{grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+  #pset .card{padding:16px}
+  #pset h4{font-size:15px;margin-bottom:12px}
+  .themes{display:flex;gap:10px}
+  .sw{flex:1;border-radius:12px;padding:12px;border:2px solid var(--line);font-size:13px;text-align:center}
+  .sw.sel{border-color:var(--accent)}
+  .sw i{display:block;height:34px;border-radius:8px;margin-bottom:8px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .row:last-child{border:0}
+  .tog{width:44px;height:24px;border-radius:12px;background:var(--line);position:relative}
+  .tog::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+  .tog.on{background:var(--accent)} .tog.on::after{left:23px}
+
+  /* DOCK */
+  .dock{display:flex;align-items:center;gap:6px;padding:0 14px 10px}
+  .dk{flex:1;height:62px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.4px}
+  .dk svg{width:24px;height:24px;fill:currentColor}
+  .dk.on{color:var(--text);background:var(--panel)}
+  .dk.on svg{fill:var(--accent2)}
+  .vol{display:flex;align-items:center;gap:6px;padding:0 10px;height:62px;border-left:1px solid var(--line);margin-left:4px}
+  .vol .btn{width:40px;height:40px}
+  .vol b{width:28px;text-align:center;font-size:15px}
+
+  /* volume toast (simula botão do volante) */
+  .toast{position:absolute;top:46px;left:50%;transform:translateX(-50%) translateY(-20px);opacity:0;transition:.25s;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:14px;z-index:5;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+
+  .hint{position:fixed;bottom:8px;left:0;right:0;text-align:center;color:#666;font-size:12px}
+  kbd{background:#222;border:1px solid #333;border-radius:4px;padding:1px 5px;color:#aaa}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M18.9 6a1.5 1.5 0 0 0-1.4-1h-11a1.5 1.5 0 0 0-1.4 1L3 12v8c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-1h12v1c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-8zM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3M5 11l1.5-4.5h11L19 11z"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.6-.4-1-1-1H4c-.6 0-1 .4-1 1v10c0 .6.4 1 1 1h12c.6 0 1-.4 1-1v-3.5l4 4v-11z"/></symbol>
+    <symbol id="i-apps" viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></symbol>
+    <symbol id="i-set" viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.6a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7" transform="translate(-1 0)"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5v14l10-7zm11 0h3v14h-3z"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 5v14L9 12zM5 5h3v14H5z"/></symbol>
+    <symbol id="i-bt" viewBox="0 0 24 24"><path d="M17.7 7.7 12 2h-1v7.6L6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l4.6-4.6V22h1l5.7-5.7-4.3-4.3zM13 5.8l1.9 1.9L13 9.6zm1.9 10.5L13 18.2v-3.8z"/></symbol>
+    <symbol id="i-sig" viewBox="0 0 24 24"><path d="M2 22h4v-6H2zm6 0h4V12H8zm6 0h4V7h-4zm6-20v20h4V2z" transform="scale(.9) translate(1 1)"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M9 20V10.8l-2.6 2.6L5 12l5-5 5 5-1.4 1.4-2.6-2.6V18h7v2z" transform="rotate(90 12 12) scale(-1 1) translate(-24 0)"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
+    <symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0"/></symbol>
+  </defs>
+</svg>
+
+<div id="wrap">
+<div id="screen" data-theme="rav4">
+  <div class="toast" id="toast">Volume 12</div>
+
+  <!-- STATUS -->
+  <div class="status">
+    <div class="l"><span class="clock" id="clock">14:32</span><span id="date">qui, 3 dez</span></div>
+    <div class="r">
+      <span><svg><use href="#i-temp"/></svg> 27°C ext.</span>
+      <span title="OBD2 conectado"><span class="dot"></span> OBD2</span>
+      <span><svg><use href="#i-bt"/></svg> iPhone</span>
+      <span><svg><use href="#i-sig"/></svg> 4G</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- HOME -->
+    <section class="page on" id="home">
+      <div class="card tap" id="nav" data-go="nav">
+        <div class="map">
+          <svg viewBox="0 0 560 450" preserveAspectRatio="xMidYMid slice">
+            <g stroke="var(--line)" stroke-width="14" fill="none" stroke-linecap="round">
+              <path d="M-20 120 H600"/><path d="M-20 330 H600"/><path d="M90 -20 V500"/><path d="M420 -20 V500"/>
+              <path d="M-20 420 L600 40" stroke-width="10"/>
+            </g>
+            <g stroke="color-mix(in srgb,var(--line) 60%,transparent)" stroke-width="5" fill="none">
+              <path d="M-20 220 H600"/><path d="M200 -20 V500"/><path d="M320 -20 V500"/><path d="M500 -20 V500"/>
+            </g>
+            <path d="M280 470 V330 H420 V120" stroke="var(--accent)" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="420" cy="120" r="10" fill="var(--accent2)"/>
+            <path d="M280 300 l-13 32 13-7 13 7z" fill="#fff" transform="translate(0 0)"/>
+          </svg>
+        </div>
+        <div class="turn">
+          <div class="arrow"><svg viewBox="0 0 24 24"><path d="M4 20v-7a4 4 0 0 1 4-4h8.2l-2.6-2.6L15 5l5 5-5 5-1.4-1.4 2.6-2.6H8a2 2 0 0 0-2 2v7z"/></svg></div>
+          <div><b>300 m</b><small>Vire à direita na Av. Paulista</small></div>
+        </div>
+        <div class="eta"><b>14:51</b>19 min · 8,4 km</div>
+        <div class="speed"><div><b id="spd">48</b><small>km/h</small></div></div>
+        <div class="limit">60</div>
+        <div class="navapps">
+          <span class="pill tap"><svg><use href="#i-nav"/></svg>Waze</span>
+          <span class="pill tap"><svg><use href="#i-nav"/></svg>Maps</span>
+        </div>
+      </div>
+
+      <div class="card" id="media">
+        <div class="art tap" data-go="media"><svg><use href="#i-music"/></svg></div>
+        <div style="min-width:0">
+          <div class="src"><svg width="12" height="12" style="fill:currentColor"><use href="#i-bt"/></svg> Spotify · Bluetooth</div>
+          <div class="title" data-t>Estrada ao Pôr do Sol</div>
+          <div class="artist" data-a>Banda Exemplo</div>
+          <div class="bar"><i class="prog"></i></div>
+          <div class="times"><span class="cur">1:12</span><span>3:58</span></div>
+          <div class="ctrls">
+            <div class="btn tap" data-act="prev"><svg><use href="#i-prev"/></svg></div>
+            <div class="btn big tap" data-act="play"><svg><use class="pp" href="#i-pause"/></svg></div>
+            <div class="btn tap" data-act="next"><svg><use href="#i-next"/></svg></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card tap" id="carcard" data-go="car">
+        <h3>RAV4 <span style="display:flex;gap:6px"><span class="mode eco" data-mode>ECO</span><span class="badge">OBD2</span></span></h3>
+        <div class="stat"><small>Consumo médio</small><b>12,8<em>km/l</em></b></div>
+        <div class="stat"><small>Autonomia</small><b>386<em>km</em></b><div class="mini"><i style="width:62%"></i></div></div>
+        <div class="stat"><small>Motor</small><b id="h-temp">89<em>°C</em></b></div>
+        <div class="stat"><small>Bateria</small><b>14,2<em>V</em></b></div>
+      </div>
+    </section>
+
+    <!-- NAV (atalho real abriria Waze/Maps) -->
+    <section class="page" id="pnav" style="grid-template-columns:1fr">
+      <div class="card" style="display:grid;place-items:center;text-align:center">
+        <div>
+          <p style="font-size:20px;font-weight:600">Navegação</p>
+          <p style="color:var(--muted);margin:8px 0 18px;max-width:520px">No app real, este botão abre o Waze ou o Google Maps em tela cheia, e o card da tela inicial mostra a próxima curva lida da notificação do app de navegação.</p>
+          <div style="display:flex;gap:10px;justify-content:center">
+            <span class="pill tap"><svg><use href="#i-nav"/></svg>Casa</span>
+            <span class="pill tap"><svg><use href="#i-nav"/></svg>Trabalho</span>
+            <span class="pill tap"><svg><use href="#i-nav"/></svg>Posto mais próximo</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEDIA -->
+    <section class="page" id="pmedia">
+      <div><div class="big-art"><svg><use href="#i-music"/></svg></div></div>
+      <div style="display:flex;flex-direction:column;min-width:0">
+        <div class="sources">
+          <span class="pill tap sel">Spotify</span><span class="pill tap">Bluetooth</span><span class="pill tap">Rádio FM</span><span class="pill tap">USB</span><span class="pill tap">YouTube Music</span>
+        </div>
+        <div class="title" style="font-size:28px;margin-top:18px" data-t>Estrada ao Pôr do Sol</div>
+        <div class="artist" style="font-size:16px" data-a>Banda Exemplo</div>
+        <div class="bar"><i class="prog"></i></div>
+        <div class="times"><span class="cur">1:12</span><span>3:58</span></div>
+        <div class="ctrls" style="gap:16px;margin-top:12px">
+          <div class="btn tap" data-act="prev"><svg><use href="#i-prev"/></svg></div>
+          <div class="btn big tap" data-act="play" style="width:60px;height:60px"><svg><use class="pp" href="#i-pause"/></svg></div>
+          <div class="btn tap" data-act="next"><svg><use href="#i-next"/></svg></div>
+        </div>
+        <div class="queue" id="queue"></div>
+      </div>
+    </section>
+
+    <!-- CAR / OBD2 -->
+    <section class="page" id="pcar">
+      <div class="card gauge"><svg viewBox="0 0 210 190" id="g-rpm"></svg></div>
+      <div class="card gauge"><svg viewBox="0 0 210 190" id="g-spd"></svg></div>
+      <div class="card gauge"><svg viewBox="0 0 210 190" id="g-tmp"></svg></div>
+      <div class="obdrow">
+        <div class="card"><small>Consumo instant.</small><b id="o-inst">11,4 km/l</b></div>
+        <div class="card"><small>Carga do motor</small><b id="o-load">32 %</b></div>
+        <div class="card"><small>Ar admissão</small><b>34 °C</b></div>
+        <div class="card"><small>Bateria</small><b>14,2 V</b></div>
+        <div class="card tap"><small>Modo de condução</small><b><span class="mode eco" data-mode style="font-size:14px">ECO</span></b></div>
+        <div class="card"><small>Falhas (DTC)</small><b style="color:var(--ok)">Nenhuma</b></div>
+      </div>
+    </section>
+
+    <!-- APPS -->
+    <section class="page" id="papps"></section>
+
+    <!-- CAMERA -->
+    <section class="page" id="pcam" style="grid-template-columns:1fr">
+      <div class="cam">
+        <svg viewBox="0 0 1000 500" preserveAspectRatio="none">
+          <path d="M250 500 L390 220" stroke="#ff3b30" stroke-width="5"/><path d="M750 500 L610 220" stroke="#ff3b30" stroke-width="5"/>
+          <path d="M330 400 H670" stroke="#ff3b30" stroke-width="4"/>
+          <path d="M360 330 H640" stroke="#ffcc00" stroke-width="4"/>
+          <path d="M385 260 H615" stroke="#34c759" stroke-width="4"/>
+          <path d="M250 500 L310 380 M750 500 L690 380" stroke="#ff3b30" stroke-width="9"/>
+        </svg>
+        <span class="tag">Câmera de ré</span>
+        <div class="sensors"><i></i><i></i><i style="background:var(--warn)"></i><i></i></div>
+        <span class="warn">Verifique os arredores antes de manobrar</span>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="pset">
+      <div class="card">
+        <h4>Tema</h4>
+        <div class="themes" id="themes">
+          <div class="sw tap sel" data-th="rav4"><i style="background:linear-gradient(90deg,#11151b,#2b8fe0)"></i>RAV4</div>
+          <div class="sw tap" data-th="rubi"><i style="background:#d4202c"></i>Rubi</div>
+          <div class="sw tap" data-th="safira"><i style="background:#1f6feb"></i>Safira</div>
+          <div class="sw tap" data-th="turquesa"><i style="background:#00a3ad"></i>Turquesa</div>
+          <div class="sw tap" data-th="claro"><i style="background:#e9ecef;border:1px solid #ccc"></i>Diurno</div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>Integrações</h4>
+        <div class="row">Adaptador OBD2 (ELM327) <span class="tog on tap"></span></div>
+        <div class="row">Ler curvas do Waze/Maps <span class="tog on tap"></span></div>
+        <div class="row">Abrir câmera ao engatar ré <span class="tog on tap"></span></div>
+        <div class="row">Tema automático (dia/noite) <span class="tog tap"></span></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DOCK -->
+  <nav class="dock" id="dock">
+    <div class="dk tap on" data-go="home"><svg><use href="#i-home"/></svg>INÍCIO</div>
+    <div class="dk tap" data-go="nav"><svg><use href="#i-nav"/></svg>NAVEGAR</div>
+    <div class="dk tap" data-go="media"><svg><use href="#i-music"/></svg>MÍDIA</div>
+    <div class="dk tap" data-go="phone"><svg><use href="#i-phone"/></svg>TELEFONE</div>
+    <div class="dk tap" data-go="car"><svg><use href="#i-car"/></svg>VEÍCULO</div>
+    <div class="dk tap" data-go="cam"><svg><use href="#i-cam"/></svg>CÂMERA</div>
+    <div class="dk tap" data-go="apps"><svg><use href="#i-apps"/></svg>APPS</div>
+    <div class="dk tap" data-go="set"><svg><use href="#i-set"/></svg>AJUSTES</div>
+    <div class="vol">
+      <div class="btn tap" data-act="vol-"><svg><use href="#i-minus"/></svg></div>
+      <b id="vol">12</b>
+      <div class="btn tap" data-act="vol+"><svg><use href="#i-plus"/></svg></div>
+    </div>
+  </nav>
+</div>
+</div>
+<div class="hint">Simulação dos botões do volante: <kbd>←</kbd>/<kbd>→</kbd> faixa · <kbd>↑</kbd>/<kbd>↓</kbd> volume · <kbd>R</kbd> engatar ré</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const screen = $('#screen');
+
+/* escala a tela 1024x600 para caber na janela */
+function fit(){ const s=Math.min(innerWidth/1040, (innerHeight-30)/616); screen.style.transform=`translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize',fit); fit();
+
+/* relógio */
+function tick(){ const d=new Date();
+  $('#clock').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  $('#date').textContent=d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace('.',''); }
+tick(); setInterval(tick,10000);
+
+/* navegação entre telas */
+const pages={home:'home',nav:'pnav',media:'pmedia',car:'pcar',apps:'papps',cam:'pcam',set:'pset',phone:'papps'};
+let current='home', beforeCam='home', mode=0;
+function go(p){ current=p; $$('.page').forEach(e=>e.classList.toggle('on',e.id===pages[p]));
+  $$('.dk').forEach(e=>e.classList.toggle('on',e.dataset.go===p)); }
+document.addEventListener('click',e=>{
+  const md=e.target.closest('[data-mode]'); if(md){ mode=(mode+1)%3;
+    $$('[data-mode]').forEach(m=>{ m.className='mode '+['eco','normal','sport'][mode]; m.textContent=['ECO','NORMAL','SPORT'][mode]; });
+    toast('Modo '+['ECO','NORMAL','SPORT'][mode]); return; }
+  const g=e.target.closest('[data-go]'); if(g) go(g.dataset.go);
+  const a=e.target.closest('[data-act]'); if(a) act(a.dataset.act);
+  const t=e.target.closest('[data-th]'); if(t){ screen.dataset.theme=t.dataset.th; $$('.sw').forEach(s=>s.classList.toggle('sel',s===t)); }
+  const tg=e.target.closest('.tog'); if(tg) tg.classList.toggle('on');
+});
+
+/* mídia */
+const tracks=[["Estrada ao Pôr do Sol","Banda Exemplo",238],["Litoral Norte","Trio Fictício",201],["Noite na Serra","Coletivo Demo",265],["Garagem 98","Os Placeholders",187]];
+let ti=0,pos=72,playing=true,vol=12;
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function renderTrack(){ const [t,a]=tracks[ti];
+  $$('[data-t]').forEach(e=>e.textContent=t); $$('[data-a]').forEach(e=>e.textContent=a);
+  $('#queue').innerHTML=tracks.map((x,i)=>`<div class="${i===ti?'now':''}">${x[0]} <span>${x[1]} · ${fmt(x[2])}</span></div>`).join('');
+  $$('.times span:last-child').forEach(e=>e.textContent=fmt(tracks[ti][2])); }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1200); }
+function act(a){
+  if(a==='play'){ playing=!playing; $$('.pp').forEach(u=>u.setAttribute('href',playing?'#i-pause':'#i-play')); }
+  if(a==='next'){ ti=(ti+1)%tracks.length; pos=0; renderTrack(); toast('▶ '+tracks[ti][0]); }
+  if(a==='prev'){ ti=(ti+tracks.length-1)%tracks.length; pos=0; renderTrack(); toast('▶ '+tracks[ti][0]); }
+  if(a==='vol+'||a==='vol-'){ vol=Math.max(0,Math.min(30,vol+(a==='vol+'?1:-1))); $('#vol').textContent=vol; toast('Volume '+vol); }
+}
+renderTrack();
+setInterval(()=>{ if(!playing) return; pos++; if(pos>tracks[ti][2]) act('next');
+  $$('.prog').forEach(e=>e.style.width=(pos/tracks[ti][2]*100)+'%'); $$('.cur').forEach(e=>e.textContent=fmt(pos)); },1000);
+
+/* botões do volante simulados pelo teclado */
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') act('next'); if(e.key==='ArrowLeft') act('prev');
+  if(e.key==='ArrowUp') act('vol+'); if(e.key==='ArrowDown') act('vol-');
+  if(e.key.toLowerCase()==='r'){ if(current!=='cam'){ beforeCam=current; go('cam'); toast('Ré engatada'); } else go(beforeCam); }
+});
+
+/* apps */
+const apps=[["Waze","#33ccff"],["Maps","#34a853"],["Spotify","#1db954"],["YouTube Music","#ff0000"],["Rádio","#8e44ad"],["Telefone","#2ecc71"],["Mensagens","#0a84ff"],["Car Scanner","#f39c12"],["Torque","#c0392b"],["Arquivos","#7f8c8d"],["Play Store","#01875f"],["Ajustes Android","#555"]];
+$('#papps').innerHTML=apps.map(([n,c])=>`<div class="app tap"><div class="ic" style="background:${c}">${n[0]}</div>${n}</div>`).join('');
+
+/* medidores OBD2 (dados simulados) */
+function gauge(el,label,unit,min,max,red){
+  const cx=105,cy=110,r=82,a0=Math.PI*0.8,a1=Math.PI*2.2;
+  const pt=(a,rr)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)];
+  const arc=(f0,f1,rr)=>{const s=pt(a0+(a1-a0)*f0,rr),e=pt(a0+(a1-a0)*f1,rr);return `M${s} A${rr} ${rr} 0 ${(f1-f0)*(a1-a0)>Math.PI?1:0} 1 ${e}`;};
+  el.innerHTML=`<path d="${arc(0,1,r)}" stroke="var(--line)" stroke-width="10" fill="none" stroke-linecap="round"/>
+    ${red?`<path d="${arc(red,1,r)}" stroke="#d4202c" stroke-width="10" fill="none" opacity=".45"/>`:''}
+    <path class="v" stroke="var(--accent)" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <text x="105" y="112" text-anchor="middle" class="val">0</text>
+    <text x="105" y="134" text-anchor="middle" class="unit">${unit}</text>
+    <text x="105" y="182" text-anchor="middle" class="unit" style="letter-spacing:1.5px">${label}</text>`;
+  return v=>{ const f=Math.max(0.001,Math.min(1,(v-min)/(max-min)));
+    el.querySelector('.v').setAttribute('d',arc(0,f,r)); el.querySelector('.val').textContent=Math.round(v); };
+}
+const gR=gauge($('#g-rpm'),'ROTAÇÃO','rpm',0,7000,0.85), gS=gauge($('#g-spd'),'VELOCIDADE','km/h',0,200), gT=gauge($('#g-tmp'),'TEMP. MOTOR','°C',40,120,0.88);
+let t=0;
+setInterval(()=>{ t+=0.15;
+  const spd=48+18*Math.sin(t/3)+4*Math.sin(t*1.7), rpm=1400+spd*28+150*Math.sin(t*2.3), tmp=89+1.5*Math.sin(t/7);
+  gR(rpm); gS(spd); gT(tmp); $('#spd').textContent=Math.round(spd);
+  $('#h-temp').innerHTML=Math.round(tmp)+'<em>°C</em>';
+  $('#o-inst').textContent=(9+5*Math.cos(t/2)).toFixed(1).replace('.',',')+' km/l';
+  $('#o-load').textContent=Math.round(28+12*Math.sin(t*1.3))+' %';
+},300);
+</script>
+</body>
+</html>

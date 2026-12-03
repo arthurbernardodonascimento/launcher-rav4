@@ -1,0 +1,20 @@
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+.idea/
+*.iml
+
+# ESP32 / PlatformIO
+.pio/
+.vscode/
+
+# Logs de captura CAN (podem ser grandes)
+*.log
+capturas/
+
+# Sistema
+Thumbs.db
+.DS_Store

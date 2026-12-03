@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launcher RAV4 — protótipo 1024x600 (v2)</title>
+<style>
+  :root{
+    --bg:#05070a; --panel:#10141a; --panel2:#171c24; --line:#222934;
+    --text:#f2f5f8; --muted:#8792a2; --accent:#00a8e8; --accent2:#5fd0ff;
+    --ok:#34d399; --warn:#fbbf24; --bad:#f43f5e;
+    --silver:#b4bcc7; --gauge:#eef2f6; --edge:rgba(255,255,255,.07);
+    --art:linear-gradient(140deg,#7a838f,#20262e 78%);
+    --r:18px; --font:"Segoe UI Variable Display","Segoe UI","Roboto",Arial,sans-serif;
+  }
+  [data-theme="rubi"]{ --accent:#e1252f; --accent2:#ff6b72; --gauge:var(--accent); --art:linear-gradient(140deg,#e1252f,#1a0c10 80%); }
+  [data-theme="safira"]{ --accent:#3b6ff5; --accent2:#8aa8ff; --gauge:var(--accent); --art:linear-gradient(140deg,#3b6ff5,#0b1230 80%); --bg:#06080f; --panel:#10152a; --panel2:#161d36; --line:#232c4a; }
+  [data-theme="claro"]{ --bg:#eef1f4; --panel:#fff; --panel2:#f3f5f8; --line:#dde2e8; --text:#11161c; --muted:#5d6875; --accent:#0088c7; --accent2:#0aa5e8; --silver:#4c5562; --gauge:#11161c; --edge:rgba(0,0,0,.06); }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;font-family:var(--font);color:var(--text);overflow:hidden;user-select:none}
+  #screen{width:1024px;height:600px;background:var(--bg);position:absolute;left:50%;top:calc(50% - 12px);overflow:hidden;
+          transform-origin:center;display:grid;grid-template-columns:78px 1fr;grid-template-rows:44px 1fr 52px;border-radius:6px;box-shadow:0 0 0 1px #1b1b1b}
+  svg.i{width:24px;height:24px;fill:currentColor;flex:none}
+
+  /* ---------- barra lateral ---------- */
+  .rail{grid-row:1/4;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;border-right:1px solid var(--line);background:var(--bg)}
+  .rk{width:62px;height:58px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.3px;position:relative}
+  .rk.on{color:var(--text);background:var(--panel2)}
+  .rk.on::before{content:"";position:absolute;left:-8px;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--accent)}
+  .rk.on svg{fill:var(--text)}
+  .rk.proj{margin-top:auto}
+
+  /* ---------- status ---------- */
+  .status{display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 16px;font-size:14px;color:var(--muted)}
+  .status .l,.status .r{display:flex;gap:16px;align-items:center}
+  .status .clock{color:var(--text);font-weight:600;font-size:20px;letter-spacing:.3px}
+  .status svg.i{width:17px;height:17px}
+  .status span{display:flex;align-items:center;gap:5px}
+  .chip{padding:3px 9px;border-radius:999px;background:var(--panel2);font-size:12px;font-weight:600}
+  .chip.cp{color:var(--text)}.chip.cp::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:6px}
+
+  /* ---------- páginas ---------- */
+  main{position:relative}
+  .page{position:absolute;inset:0 14px 8px 12px;display:none}
+  .page.on{display:grid;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .card{background:var(--panel);border:1px solid var(--edge);border-radius:var(--r);position:relative;overflow:hidden}
+  .lbl{font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--silver)}
+  .tap{cursor:pointer;transition:transform .12s, background .12s}
+  .tap:active{transform:scale(.97)}
+
+  /* HOME */
+  #home{grid-template-columns:1.32fr 1fr;grid-template-rows:1.15fr 1fr;gap:10px}
+  #carpanel{grid-row:1/3;display:grid;grid-template-columns:1fr 210px 1fr;grid-template-rows:auto 1fr auto;padding:16px 18px 14px;gap:4px 8px}
+  .cphead{grid-column:1/4;display:flex;justify-content:space-between;align-items:center}
+  .more{font-size:13px;color:var(--silver);padding:4px 2px}
+  .cpcol{display:flex;flex-direction:column;justify-content:space-evenly}
+  .cpcol.r{text-align:right}
+  .cv small{color:var(--silver);font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase}
+  .cv b{display:block;font-size:34px;font-weight:300;letter-spacing:-.5px;margin-top:2px}
+  .cv b em{font-style:normal;font-size:13px;color:var(--muted);margin-left:4px;letter-spacing:0}
+  .cpfoot{grid-column:1/4;text-align:center;color:var(--muted);font-size:13px}
+  .cpfoot.alert{color:var(--bad);font-weight:600}
+  .map{position:absolute;inset:0;background:var(--panel)}
+  .map svg{position:absolute;inset:0;width:100%;height:100%}
+  .turn{position:absolute;left:12px;top:12px;display:flex;gap:12px;align-items:center;background:var(--accent);color:#fff;border-radius:14px;padding:10px 16px 10px 10px}
+  .turn .arrow{width:40px;height:40px;display:grid;place-items:center}
+  .turn .arrow svg{width:32px;height:32px;fill:#fff}
+  .turn b{font-size:24px;font-weight:600;display:block;line-height:1.1} .turn small{font-size:13px;opacity:.9}
+  .eta{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;background:color-mix(in srgb,var(--panel2) 92%,transparent);border-radius:14px;padding:10px 14px}
+  .eta b{font-size:20px;font-weight:600} .eta small{color:var(--muted);font-size:13px;margin-left:8px}
+  .spd{display:flex;align-items:center;gap:10px}
+  .spd b{font-size:26px}
+  .limit{width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid #e1252f;color:#111;font-weight:800;font-size:13px;display:grid;place-items:center}
+  .navapps{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}
+  .fab{width:46px;height:46px;border-radius:14px;background:var(--panel2);display:grid;place-items:center;color:var(--text)}
+
+  #media{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:16px;align-items:center}
+  .art{width:120px;height:120px;border-radius:14px;background:var(--art);display:grid;place-items:center}
+  .art svg{width:44px;height:44px;fill:rgba(255,255,255,.9)}
+  .src{font-size:12px;color:var(--silver);letter-spacing:.4px;font-weight:600;display:flex;gap:6px;align-items:center}
+  .title{font-size:20px;font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .artist{color:var(--muted);font-size:14px;margin-top:2px}
+  .bar{height:3px;border-radius:2px;background:var(--line);margin:14px 0 4px;overflow:hidden}
+  .bar i{display:block;height:100%;width:30%;background:var(--text)}
+  .times{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .ctrls{display:flex;gap:6px;margin-top:6px;align-items:center}
+  .btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+  .btn svg{width:22px;height:22px;fill:var(--text)}
+  .btn.big{width:52px;height:52px;background:var(--text)}
+  .btn.big svg{fill:var(--bg);width:24px;height:24px}
+
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}
+  .tile .big{font-size:30px;font-weight:600;line-height:1}
+  .tile .big em{font-style:normal;font-size:14px;color:var(--muted);font-weight:400;margin-left:3px}
+  .tile .sub{font-size:13px;color:var(--muted)}
+  .projtile{background:var(--panel)}
+  .projtile .logos{display:flex;gap:8px}
+  .projtile .logos span{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:13px}
+  .mini{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:8px}
+  .mini i{display:block;height:100%;background:var(--ok)}
+  .mode{font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:999px;cursor:pointer}
+  .mode.eco{color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)} .mode.sport{color:#fff;background:var(--bad)} .mode.normal{color:var(--text);background:var(--line)}
+
+  /* PROJEÇÃO */
+  #pproj{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:12px}
+  .pj{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+  .pj .logo{width:96px;height:96px;border-radius:26px;display:grid;place-items:center;font-size:30px;font-weight:700;color:#fff}
+  .pj h2{font-size:24px;font-weight:600} .pj p{color:var(--muted);font-size:14px;max-width:300px}
+  .pj .go{padding:11px 26px;border-radius:999px;background:var(--text);color:var(--bg);font-weight:600;font-size:15px}
+  .pj .go.ghost{background:var(--panel2);color:var(--text)}
+  .pjinfo{grid-column:1/3;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted)}
+  .pjinfo b{color:var(--text)}
+
+  /* MÍDIA */
+  #pmedia{grid-template-columns:290px 1fr;gap:20px;padding-top:4px}
+  .big-art{width:100%;aspect-ratio:1;border-radius:22px;background:var(--art);display:grid;place-items:center}
+  .big-art svg{width:90px;height:90px;fill:rgba(255,255,255,.9)}
+  .sources{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{background:var(--panel);border-radius:999px;padding:9px 15px;font-size:13px;font-weight:500;display:flex;gap:7px;align-items:center}
+  .pill.sel{background:var(--text);color:var(--bg)}
+  .queue{margin-top:14px;display:flex;flex-direction:column;gap:2px}
+  .queue div{display:flex;justify-content:space-between;padding:10px 12px;border-radius:12px;font-size:14px}
+  .queue div.now{background:var(--panel);color:var(--accent2)}
+  .queue span{color:var(--muted)}
+
+  /* VEÍCULO */
+  #pcar{grid-template-columns:300px 1fr 1fr;grid-template-rows:1fr auto;gap:10px}
+  #topview{grid-row:1/3;display:flex;flex-direction:column;align-items:center;padding:14px}
+  .carwrap{flex:1;width:100%;min-height:0;display:flex;justify-content:center}
+  .carwrap svg{height:100%;max-width:100%}
+  .door{fill:url(#gBody);stroke:rgba(0,0,0,.5);stroke-width:1.2;cursor:pointer;transform-box:fill-box;transition:transform .35s ease, fill .2s}
+  .door.l{transform-origin:top left} .door.r{transform-origin:top right}
+  .door.open{fill:var(--bad)}
+  .door.l.open{transform:rotate(38deg)} .door.r.open{transform:rotate(-38deg)}
+  .doorst{font-size:13px;color:var(--muted);margin-top:6px}
+  .gauge{display:grid;place-items:center;padding:6px}
+  .gauge svg{width:230px;height:200px}
+  .gauge .val{font-size:46px;font-weight:200;fill:var(--text)}
+  .gauge .unit{font-size:13px;fill:var(--muted)}
+  .obdrow{grid-column:2/4;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .obdrow .card{padding:12px 14px}
+  .obdrow small{color:var(--muted);font-size:12px} .obdrow b{display:block;font-size:22px;font-weight:600;margin-top:2px}
+  .srcbadge{font-size:10px;font-weight:700;letter-spacing:.6px;padding:2px 6px;border-radius:5px;background:var(--panel2);color:var(--muted);margin-left:6px;vertical-align:middle}
+
+  /* APPS */
+  #papps{grid-template-columns:repeat(6,1fr);grid-auto-rows:116px;gap:10px;align-content:start}
+  .app{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border-radius:var(--r);background:var(--panel);font-size:13px}
+  .app .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px}
+
+  /* CÂMERA (abre sozinha quando o CAN indica ré) */
+  #pcam{grid-template-columns:1fr}
+  .cam{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;background:linear-gradient(#3a4148 0 45%,#262b30 45%)}
+  .cam svg{position:absolute;inset:0;width:100%;height:100%}
+  .cam .tag{position:absolute;left:14px;top:14px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:8px;font-size:13px}
+  .cam .warn{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);padding:6px 14px;border-radius:8px;font-size:12px;color:#ddd}
+
+  /* AJUSTES */
+  #pset{grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+  #pset .card{padding:16px 18px}
+  #pset h4{font-size:15px;font-weight:600;margin-bottom:10px}
+  .themes{display:flex;gap:10px}
+  .sw{flex:1;border-radius:14px;padding:10px;border:2px solid var(--line);font-size:13px;text-align:center}
+  .sw.sel{border-color:var(--accent)}
+  .sw i{display:block;height:30px;border-radius:8px;margin-bottom:7px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;gap:10px}
+  .row:last-child{border:0}
+  .tog{width:44px;height:24px;border-radius:12px;background:var(--line);position:relative;flex:none}
+  .tog::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+  .tog.on{background:var(--accent)} .tog.on::after{left:23px}
+
+  /* ---------- barra CAN (inferior) ---------- */
+  .canbar{grid-column:2;display:flex;align-items:center;gap:8px;padding:0 14px 8px 12px}
+  .cb{height:40px;border-radius:12px;background:var(--panel);display:flex;align-items:center;gap:8px;padding:0 14px;font-size:14px}
+  .cb svg.i{width:18px;height:18px;fill:var(--muted)}
+  .cb b{font-weight:600}
+  .cb.grow{flex:1}
+  .cb .ac{color:var(--accent);font-weight:700}
+  .cb.alert{background:color-mix(in srgb,var(--bad) 22%,var(--panel))}
+  .vol{margin-left:auto;display:flex;align-items:center;gap:2px;padding:0 6px}
+  .vol .btn{width:36px;height:36px}
+  .vol .btn svg{width:18px;height:18px}
+  .vol b{width:26px;text-align:center}
+
+  .toast{position:absolute;top:52px;left:50%;transform:translateX(-50%) translateY(-16px);opacity:0;transition:.25s;background:var(--panel2);border-radius:999px;padding:9px 20px;font-size:14px;z-index:5;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .hint{position:fixed;bottom:6px;left:0;right:0;text-align:center;color:#666;font-size:12px}
+  kbd{background:#222;border:1px solid #333;border-radius:4px;padding:1px 5px;color:#aaa}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gBody" x1="0" x2="1"><stop offset="0" stop-color="#2a3038"/><stop offset=".5" stop-color="#626b77"/><stop offset="1" stop-color="#2a3038"/></linearGradient>
+    <linearGradient id="gRoof" x1="0" x2="1"><stop offset="0" stop-color="#363d46"/><stop offset=".5" stop-color="#727b87"/><stop offset="1" stop-color="#363d46"/></linearGradient>
+    <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090c10"/><stop offset="1" stop-color="#202a35"/></linearGradient>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M18.9 6a1.5 1.5 0 0 0-1.4-1h-11a1.5 1.5 0 0 0-1.4 1L3 12v8c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-1h12v1c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-8zM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3M5 11l1.5-4.5h11L19 11z"/></symbol>
+    <symbol id="i-proj" viewBox="0 0 24 24"><path d="M3 5c0-1.1.9-2 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6v2h3v2H8v-2h3v-2H5a2 2 0 0 1-2-2zm2 0v10h14V5zm3 2h3v3H8zm5 0h3v3h-3zm-5 4h3v2H8zm5 0h3v2h-3z"/></symbol>
+    <symbol id="i-apps" viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></symbol>
+    <symbol id="i-set" viewBox="0 0 24 24"><path d="M18.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L14 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L5.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L10 21h4l.4-2.6a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5v14l10-7zm11 0h3v14h-3z"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 5v14L9 12zM5 5h3v14H5z"/></symbol>
+    <symbol id="i-bt" viewBox="0 0 24 24"><path d="M17.7 7.7 12 2h-1v7.6L6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l4.6-4.6V22h1l5.7-5.7-4.3-4.3zM13 5.8l1.9 1.9L13 9.6zm1.9 10.5L13 18.2v-3.8z"/></symbol>
+    <symbol id="i-sig" viewBox="0 0 24 24"><path d="M2 22h4v-6H2zm6 0h4V12H8zm6 0h4V7h-4zm6-20v20h4V2z" transform="scale(.9) translate(1 1)"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
+    <symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0"/></symbol>
+    <symbol id="i-fan" viewBox="0 0 24 24"><path d="M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2m.5-9C17 2 17.1 5.6 14.7 6.8c-1 .5-1.4 1.4-1.6 2.3.5.2.9.5 1.2.9 3.7-2 7.7-1.2 7.7 2.5 0 4.5-3.6 4.6-4.8 2.2-.5-1-1.4-1.4-2.3-1.6-.2.5-.5.9-.9 1.2 2 3.7 1.2 7.7-2.5 7.7-4.5 0-4.6-3.6-2.2-4.8 1-.5 1.4-1.4 1.6-2.3-.5-.2-.9-.5-1.2-.9-3.7 2-7.7 1.2-7.7-2.5 0-4.5 3.6-4.6 4.8-2.2.5 1 1.4 1.4 2.3 1.6.2-.5.5-.9.9-1.2C8 5.5 8.8 2 12.5 2"/></symbol>
+    <symbol id="i-fuel" viewBox="0 0 24 24"><path d="m19.8 7.2-3.5-3.5-1.1 1.1 2 2A2.5 2.5 0 0 0 18.5 11v7a1 1 0 0 1-2 0v-4.5c0-1.1-.9-2-2-2H14V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v16h10v-8h1.5v5a2.5 2.5 0 0 0 5 0V8.5c0-.5-.2-1-.7-1.3M12 10H6V5h6z"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><path d="M19 19V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v14H3v2h18v-2zm-4-6h-2v-2h2z"/></symbol>
+  </defs>
+</svg>
+
+<div id="screen" data-theme="rav4">
+  <div class="toast" id="toast">Volume 12</div>
+
+  <!-- BARRA LATERAL -->
+  <nav class="rail" id="rail">
+    <div class="rk tap on" data-go="home"><svg class="i"><use href="#i-home"/></svg>Início</div>
+    <div class="rk tap" data-go="nav"><svg class="i"><use href="#i-nav"/></svg>Mapa</div>
+    <div class="rk tap" data-go="media"><svg class="i"><use href="#i-music"/></svg>Mídia</div>
+    <div class="rk tap" data-go="phone"><svg class="i"><use href="#i-phone"/></svg>Telefone</div>
+    <div class="rk tap" data-go="car"><svg class="i"><use href="#i-car"/></svg>Veículo</div>
+    <div class="rk tap" data-go="apps"><svg class="i"><use href="#i-apps"/></svg>Apps</div>
+    <div class="rk tap" data-go="set"><svg class="i"><use href="#i-set"/></svg>Ajustes</div>
+    <div class="rk tap proj" data-go="proj"><svg class="i"><use href="#i-proj"/></svg>Projeção</div>
+  </nav>
+
+  <!-- STATUS -->
+  <div class="status">
+    <div class="l"><span class="clock" id="clock">14:32</span><span id="date">qui, 3 dez</span></div>
+    <div class="r">
+      <span class="chip cp" id="projchip">Android Auto pronto</span>
+      <span><svg class="i"><use href="#i-bt"/></svg> Celular</span>
+      <span><svg class="i"><use href="#i-sig"/></svg> 4G</span>
+    </div>
+  </div>
+
+  <main>
+    <!-- HOME -->
+    <section class="page on" id="home">
+      <div class="card" id="carpanel">
+        <div class="cphead"><span class="lbl">Toyota RAV4</span><span style="display:flex;gap:8px;align-items:center"><span class="mode eco" data-mode>ECO</span><span class="more tap" data-go="car">Detalhes ›</span></span></div>
+        <div class="cpcol">
+          <div class="cv"><small>Velocidade</small><b id="hs-spd">48<em>km/h</em></b></div>
+          <div class="cv"><small>Rotação</small><b id="hs-rpm">2700<em>rpm</em></b></div>
+          <div class="cv"><small>Motor</small><b id="hs-tmp">89<em>°C</em></b></div>
+        </div>
+        <div class="carwrap" data-car></div>
+        <div class="cpcol r">
+          <div class="cv"><small>Consumo médio</small><b>12,8<em>km/l</em></b></div>
+          <div class="cv"><small>Autonomia</small><b>386<em>km</em></b></div>
+          <div class="cv"><small>Bateria</small><b>14,2<em>V</em></b></div>
+        </div>
+        <div class="cpfoot" id="cpfoot">Todas as portas fechadas</div>
+      </div>
+
+      <div class="card" id="media">
+        <div class="art tap" data-go="media"><svg><use href="#i-music"/></svg></div>
+        <div style="min-width:0">
+          <div class="src"><svg class="i" style="width:13px;height:13px"><use href="#i-bt"/></svg> Spotify</div>
+          <div class="title" data-t>Estrada ao Pôr do Sol</div>
+          <div class="artist" data-a>Banda Exemplo</div>
+          <div class="bar"><i class="prog"></i></div>
+          <div class="times"><span class="cur">1:12</span><span class="dur">3:58</span></div>
+          <div class="ctrls">
+            <div class="btn tap" data-act="prev"><svg><use href="#i-prev"/></svg></div>
+            <div class="btn big tap" data-act="play"><svg><use class="pp" href="#i-pause"/></svg></div>
+            <div class="btn tap" data-act="next"><svg><use href="#i-next"/></svg></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="duo">
+        <div class="card tile projtile tap" data-go="proj">
+          <div class="logos"><span style="background:#34a853;color:#fff">AA</span><span style="background:#fff;color:#111">CP</span></div>
+          <div><div style="font-size:17px;font-weight:600">Projeção</div><div class="sub">Android Auto · CarPlay</div></div>
+        </div>
+        <div class="card tile tap" data-go="nav">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Navegar</span><svg class="i" style="fill:var(--silver)"><use href="#i-nav"/></svg></div>
+          <div><div class="big">19<em>min</em></div><div class="sub">Casa · 8,4 km pelo Waze</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAPA -->
+    <section class="page" id="pnav" style="grid-template-columns:1fr">
+      <div class="card" style="display:grid;place-items:center;text-align:center">
+        <div>
+          <p style="font-size:22px;font-weight:600">Navegação</p>
+          <p style="color:var(--muted);margin:8px 0 18px;max-width:520px">No app real, abre o Waze ou o Google Maps em tela cheia. O card da tela inicial mostra a próxima curva, lida da notificação do app de navegação.</p>
+          <div style="display:flex;gap:10px;justify-content:center"><span class="pill tap">Casa</span><span class="pill tap">Trabalho</span><span class="pill tap">Posto mais próximo</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJEÇÃO -->
+    <section class="page" id="pproj">
+      <div class="card pj">
+        <div class="logo" style="background:#34a853">AA</div>
+        <h2>Android Auto</h2>
+        <p>Conecte o celular Android pelo cabo USB ou sem fio. Abre automaticamente se estiver ligado em Ajustes.</p>
+        <span class="go tap" data-act="aa">Abrir Android Auto</span>
+      </div>
+      <div class="card pj">
+        <div class="logo" style="background:#fff;color:#111">CP</div>
+        <h2>Apple CarPlay</h2>
+        <p>Conecte o iPhone pelo cabo USB ou sem fio. Abre automaticamente se estiver ligado em Ajustes.</p>
+        <span class="go ghost tap" data-act="cp">Abrir CarPlay</span>
+      </div>
+      <div class="card pjinfo">
+        <span>Último aparelho: <b>Galaxy S23</b> · Android Auto sem fio</span>
+        <span>Ao sair da projeção, o botão <b>HOME</b> do volante volta para este launcher</span>
+      </div>
+    </section>
+
+    <!-- MÍDIA -->
+    <section class="page" id="pmedia">
+      <div><div class="big-art"><svg><use href="#i-music"/></svg></div></div>
+      <div style="display:flex;flex-direction:column;min-width:0">
+        <div class="sources"><span class="pill tap sel">Spotify</span><span class="pill tap">Bluetooth</span><span class="pill tap">Rádio FM</span><span class="pill tap">USB</span><span class="pill tap">YouTube Music</span></div>
+        <div class="title" style="font-size:30px;margin-top:20px" data-t>Estrada ao Pôr do Sol</div>
+        <div class="artist" style="font-size:16px" data-a>Banda Exemplo</div>
+        <div class="bar"><i class="prog"></i></div>
+        <div class="times"><span class="cur">1:12</span><span class="dur">3:58</span></div>
+        <div class="ctrls" style="gap:14px;margin-top:10px">
+          <div class="btn tap" data-act="prev"><svg><use href="#i-prev"/></svg></div>
+          <div class="btn big tap" data-act="play" style="width:60px;height:60px"><svg><use class="pp" href="#i-pause"/></svg></div>
+          <div class="btn tap" data-act="next"><svg><use href="#i-next"/></svg></div>
+        </div>
+        <div class="queue" id="queue"></div>
+      </div>
+    </section>
+
+    <!-- VEÍCULO -->
+    <section class="page" id="pcar">
+      <div class="card" id="topview">
+        <div style="align-self:stretch;display:flex;justify-content:space-between;align-items:center"><span class="lbl">Portas <span class="srcbadge">CAN</span></span><span class="mode eco" data-mode>ECO</span></div>
+        <div class="carwrap" data-car></div>
+        <div class="doorst" id="doorst">Todas as portas fechadas</div>
+      </div>
+      <div class="card gauge"><svg viewBox="0 0 230 200" id="g-rpm"></svg></div>
+      <div class="card gauge"><svg viewBox="0 0 230 200" id="g-tmp"></svg></div>
+      <div class="obdrow">
+        <div class="card"><small>Consumo instant.<span class="srcbadge">OBD</span></small><b id="o-inst">11,4 km/l</b></div>
+        <div class="card"><small>Bateria<span class="srcbadge">OBD</span></small><b>14,2 V</b></div>
+        <div class="card"><small>Falhas (DTC)<span class="srcbadge">OBD</span></small><b style="color:var(--ok)">Nenhuma</b></div>
+      </div>
+    </section>
+
+    <!-- APPS -->
+    <section class="page" id="papps"></section>
+
+    <!-- CÂMERA -->
+    <section class="page" id="pcam">
+      <div class="cam">
+        <svg viewBox="0 0 1000 500" preserveAspectRatio="none">
+          <path d="M250 500 L390 220" stroke="#ff3b30" stroke-width="5"/><path d="M750 500 L610 220" stroke="#ff3b30" stroke-width="5"/>
+          <path d="M330 400 H670" stroke="#ff3b30" stroke-width="4"/><path d="M360 330 H640" stroke="#ffcc00" stroke-width="4"/><path d="M385 260 H615" stroke="#34c759" stroke-width="4"/>
+        </svg>
+        <span class="tag">Ré engatada (sinal CAN)</span>
+        <span class="warn">Verifique os arredores antes de manobrar</span>
+      </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="page" id="pset">
+      <div class="card">
+        <h4>Tema</h4>
+        <div class="themes">
+          <div class="sw tap sel" data-th="rav4"><i style="background:linear-gradient(90deg,#10141a,#00a8e8)"></i>RAV4</div>
+          <div class="sw tap" data-th="rubi"><i style="background:#e1252f"></i>Rubi</div>
+          <div class="sw tap" data-th="safira"><i style="background:#3b6ff5"></i>Safira</div>
+          <div class="sw tap" data-th="claro"><i style="background:#eef1f4;border:1px solid #ccc"></i>Diurno</div>
+        </div>
+        <div class="row" style="margin-top:8px">Tema diurno automático (farol via CAN) <span class="tog on tap"></span></div>
+      </div>
+      <div class="card">
+        <h4>Integrações</h4>
+        <div class="row">Abrir Android Auto / CarPlay ao conectar <span class="tog on tap"></span></div>
+        <div class="row">Botões do volante (CAN) <span class="tog on tap"></span></div>
+        <div class="row">Câmera ao engatar ré (CAN) <span class="tog on tap"></span></div>
+        <div class="row">Adaptador OBD2 (motor) <span class="tog on tap"></span></div>
+        <div class="row">Próxima curva do Waze/Maps <span class="tog on tap"></span></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BARRA CAN -->
+  <div class="canbar">
+    <div class="cb"><svg class="i"><use href="#i-temp"/></svg><b>27°C</b><span style="color:var(--muted)">ext.</span></div>
+    <div class="cb tap" data-act="ac"><svg class="i"><use href="#i-fan"/></svg><span class="ac" id="ac">A/C</span><b id="actemp">22°C</b><span style="color:var(--muted)" id="acfan">vent. 3</span></div>
+    <div class="cb" id="cbdoor"><svg class="i"><use href="#i-door"/></svg><span id="cbdoortxt">Portas fechadas</span></div>
+    <div class="cb grow"><svg class="i"><use href="#i-fuel"/></svg><div class="mini" style="flex:1;margin:0"><i style="width:62%;background:var(--silver)"></i></div><b>62%</b></div>
+    <div class="vol">
+      <div class="btn tap" data-act="vol-"><svg><use href="#i-minus"/></svg></div>
+      <b id="vol">12</b>
+      <div class="btn tap" data-act="vol+"><svg><use href="#i-plus"/></svg></div>
+    </div>
+  </div>
+</div>
+<div class="hint">Simulação do CAN: <kbd>←</kbd>/<kbd>→</kbd> faixa · <kbd>↑</kbd>/<kbd>↓</kbd> volume · <kbd>R</kbd> ré · <kbd>P</kbd> conectar celular · toque nas portas do carro</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const screen=$('#screen');
+function fit(){ const s=Math.min(innerWidth/1040,(innerHeight-30)/616); screen.style.transform=`translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize',fit); fit();
+
+function tick(){ const d=new Date();
+  $('#clock').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  $('#date').textContent=d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,''); }
+tick(); setInterval(tick,10000);
+
+const pages={home:'home',nav:'pnav',media:'pmedia',car:'pcar',apps:'papps',cam:'pcam',set:'pset',phone:'papps',proj:'pproj'};
+let current='home', beforeCam='home', mode=0, ti=0, pos=72, playing=true, vol=12, ac=true;
+function go(p){ current=p; $$('.page').forEach(e=>e.classList.toggle('on',e.id===pages[p])); $$('.rk').forEach(e=>e.classList.toggle('on',e.dataset.go===p)); }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1400); }
+
+document.addEventListener('click',e=>{
+  const md=e.target.closest('[data-mode]'); if(md){ mode=(mode+1)%3;
+    $$('[data-mode]').forEach(m=>{ m.className='mode '+['eco','normal','sport'][mode]; m.textContent=['ECO','NORMAL','SPORT'][mode]; });
+    toast('Modo '+['ECO','NORMAL','SPORT'][mode]); return; }
+  const dr=e.target.closest('.door'); if(dr){ const i=+dr.dataset.door; dopen[i]=!dopen[i]; doors(); return; }
+  const g=e.target.closest('[data-go]'); if(g) go(g.dataset.go);
+  const a=e.target.closest('[data-act]'); if(a) act(a.dataset.act);
+  const t=e.target.closest('[data-th]'); if(t){ screen.dataset.theme=t.dataset.th; $$('.sw').forEach(s=>s.classList.toggle('sel',s===t)); }
+  const tg=e.target.closest('.tog'); if(tg) tg.classList.toggle('on');
+});
+
+/* RAV4 (XA40) visto de cima, frente para cima. Portas abrem girando na dobradiça. */
+const DOORS=['Dianteira esq.','Dianteira dir.','Traseira esq.','Traseira dir.','Porta-malas'];
+const dopen=[false,false,false,false,false];
+const carSVG=()=>`<svg viewBox="-24 4 268 428" preserveAspectRatio="xMidYMid meet">
+  <ellipse cx="110" cy="222" rx="96" ry="214" fill="#000" opacity=".35"/>
+  <g fill="#07090b"><rect x="29" y="80" width="17" height="56" rx="7"/><rect x="174" y="80" width="17" height="56" rx="7"/><rect x="29" y="316" width="17" height="56" rx="7"/><rect x="174" y="316" width="17" height="56" rx="7"/></g>
+  <path d="M72 20 Q110 12 148 20 Q178 28 180 72 L182 150 L182 384 Q181 414 150 420 Q110 426 70 420 Q39 414 38 384 L38 150 L40 72 Q42 28 72 20Z" fill="url(#gBody)" stroke="rgba(255,255,255,.14)"/>
+  <path d="M86 21 Q110 16 134 21" stroke="#101418" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M47 46 Q52 28 76 23 L72 35 Q57 40 51 54Z M173 46 Q168 28 144 23 L148 35 Q163 40 169 54Z" fill="#e9f3ff" opacity=".9"/>
+  <path d="M80 42 Q77 92 70 126 M140 42 Q143 92 150 126" stroke="rgba(0,0,0,.28)" stroke-width="1.5" fill="none"/>
+  <path d="M56 131 Q110 114 164 131 L156 177 Q110 167 64 177Z" fill="url(#gGlass)"/>
+  <rect x="62" y="177" width="96" height="146" rx="12" fill="url(#gRoof)"/>
+  <path d="M71 186 V314 M149 186 V314" stroke="#d3d9e0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M104 306 Q110 288 116 306Z" fill="#14181e"/>
+  <path d="M64 323 Q110 331 156 323 L152 364 Q110 372 68 364Z" fill="url(#gGlass)"/>
+  <path d="M43 388 Q45 410 67 416 L65 404 Q51 400 47 384Z M177 388 Q175 410 153 416 L155 404 Q169 400 173 384Z" fill="#d11f2d"/>
+  <path class="door t" data-door="4" d="M72 372 Q110 380 148 372 L150 408 Q110 416 70 408Z"/>
+  <rect class="door l" data-door="0" x="35" y="178" width="12" height="70" rx="3"/>
+  <rect class="door l" data-door="2" x="35" y="251" width="12" height="66" rx="3"/>
+  <rect class="door r" data-door="1" x="173" y="178" width="12" height="70" rx="3"/>
+  <rect class="door r" data-door="3" x="173" y="251" width="12" height="66" rx="3"/>
+  <path d="M38 160 L20 164 Q15 172 22 179 L38 177Z M182 160 L200 164 Q205 172 198 179 L182 177Z" fill="#2a3038" stroke="rgba(255,255,255,.12)"/>
+</svg>`;
+$$('[data-car]').forEach(c=>c.innerHTML=carSVG());
+function doors(){ $$('.door').forEach(d=>d.classList.toggle('open',dopen[+d.dataset.door]));
+  const open=DOORS.filter((_,i)=>dopen[i]);
+  $('#doorst').textContent=open.length?'Aberta: '+open.join(', '):'Todas as portas fechadas';
+  $('#cpfoot').textContent=$('#doorst').textContent; $('#cpfoot').classList.toggle('alert',open.length>0);
+  $('#cbdoortxt').textContent=open.length?(open.length===1?open[0]+' aberta':open.length+' portas abertas'):'Portas fechadas';
+  $('#cbdoor').classList.toggle('alert',open.length>0); }
+
+const tracks=[["Estrada ao Pôr do Sol","Banda Exemplo",238],["Litoral Norte","Trio Fictício",201],["Noite na Serra","Coletivo Demo",265],["Garagem 98","Os Placeholders",187]];
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function renderTrack(){ const [t,a,d]=tracks[ti];
+  $$('[data-t]').forEach(e=>e.textContent=t); $$('[data-a]').forEach(e=>e.textContent=a); $$('.dur').forEach(e=>e.textContent=fmt(d));
+  $('#queue').innerHTML=tracks.map((x,i)=>`<div class="${i===ti?'now':''}">${x[0]} <span>${x[1]} · ${fmt(x[2])}</span></div>`).join(''); }
+function act(a){
+  if(a==='play'){ playing=!playing; $$('.pp').forEach(u=>u.setAttribute('href',playing?'#i-pause':'#i-play')); }
+  if(a==='next'||a==='prev'){ ti=(ti+(a==='next'?1:tracks.length-1))%tracks.length; pos=0; renderTrack(); toast('▶ '+tracks[ti][0]); }
+  if(a==='vol+'||a==='vol-'){ vol=Math.max(0,Math.min(30,vol+(a==='vol+'?1:-1))); $('#vol').textContent=vol; toast('Volume '+vol); }
+  if(a==='aa') toast('Abrindo Android Auto…');
+  if(a==='cp') toast('Abrindo CarPlay…');
+  if(a==='ac'){ ac=!ac; $('#ac').textContent=ac?'A/C':'A/C off'; $('#ac').style.color=ac?'':'var(--muted)'; toast(ac?'A/C ligado':'A/C desligado'); }
+}
+renderTrack();
+setInterval(()=>{ if(!playing) return; pos++; if(pos>tracks[ti][2]) act('next');
+  $$('.prog').forEach(e=>e.style.width=(pos/tracks[ti][2]*100)+'%'); $$('.cur').forEach(e=>e.textContent=fmt(pos)); },1000);
+
+let phone=0;
+addEventListener('keydown',e=>{ const k=e.key.toLowerCase();
+  if(k==='arrowright') act('next'); if(k==='arrowleft') act('prev');
+  if(k==='arrowup') act('vol+'); if(k==='arrowdown') act('vol-');
+  if(k==='r'){ if(current!=='cam'){ beforeCam=current; go('cam'); } else go(beforeCam); }
+  if(k==='p'){ phone=(phone+1)%3; $('#projchip').textContent=['Android Auto pronto','iPhone conectado — CarPlay','Nenhum celular'][phone];
+    toast(['Galaxy S23 conectado','iPhone conectado','Celular desconectado'][phone]); }
+});
+
+const apps=[["Android Auto","#34a853"],["CarPlay","#e5e7eb"],["Waze","#33ccff"],["Maps","#4285f4"],["Spotify","#1db954"],["YouTube Music","#ff0000"],["Rádio","#8e44ad"],["Telefone","#22c55e"],["Car Scanner","#f39c12"],["Arquivos","#6b7280"],["Play Store","#01875f"],["Ajustes Android","#475569"]];
+$('#papps').innerHTML=apps.map(([n,c])=>`<div class="app tap"><div class="ic" style="background:${c};${c==='#e5e7eb'?'color:#111':''}">${n.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>${n}</div>`).join('');
+
+function gauge(el,label,unit,min,max,red){
+  const cx=115,cy=112,r=86,a0=Math.PI*0.75,a1=Math.PI*2.25;
+  const pt=(a,rr)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)];
+  const arc=(f0,f1,rr)=>{const s=pt(a0+(a1-a0)*f0,rr),e=pt(a0+(a1-a0)*f1,rr);return `M${s} A${rr} ${rr} 0 ${(f1-f0)*(a1-a0)>Math.PI?1:0} 1 ${e}`;};
+  el.innerHTML=`<path d="${arc(0,1,r)}" stroke="var(--line)" stroke-width="6" fill="none" stroke-linecap="round"/>
+    ${red?`<path d="${arc(red,1,r)}" stroke="var(--bad)" stroke-width="6" fill="none" stroke-linecap="round"/>`:''}
+    <path class="v" stroke="var(--gauge)" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <text x="115" y="118" text-anchor="middle" class="val">0</text>
+    <text x="115" y="142" text-anchor="middle" class="unit">${unit}</text>
+    <text x="115" y="192" text-anchor="middle" class="unit" style="letter-spacing:1.5px">${label}</text>`;
+  return v=>{ const f=Math.max(0.001,Math.min(1,(v-min)/(max-min))); el.querySelector('.v').setAttribute('d',arc(0,f,r)); el.querySelector('.val').textContent=Math.round(v); };
+}
+const gR=gauge($('#g-rpm'),'ROTAÇÃO · OBD','rpm',0,7000,0.86), gT=gauge($('#g-tmp'),'TEMP. MOTOR · OBD','°C',40,120,0.88);
+let t=0;
+setInterval(()=>{ t+=0.15;
+  const spd=48+18*Math.sin(t/3)+4*Math.sin(t*1.7), rpm=1400+spd*28+150*Math.sin(t*2.3), tmp=89+1.5*Math.sin(t/7);
+  gR(rpm); gT(tmp);
+  $('#hs-spd').innerHTML=Math.round(spd)+'<em>km/h</em>'; $('#hs-rpm').innerHTML=Math.round(rpm/10)*10+'<em>rpm</em>'; $('#hs-tmp').innerHTML=Math.round(tmp)+'<em>°C</em>';
+  $('#o-inst').textContent=(9+5*Math.cos(t/2)).toFixed(1).replace('.',',')+' km/l';
+},300);
+</script>
+</body>
+</html>
