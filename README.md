@@ -25,6 +25,10 @@ Carro (CAN) ──► tomada OBD2 ──► divisor ──┬──► módulo C
 
 `←`/`→` faixa · `↑`/`↓` volume · `R` ré · `S`/`N` câmbio · `L` faróis (dia/noite) · `4` 4WD LOCK · `B` ligar o carro · `P` celular · `A` estrada · `C` reserva · `H` motor quente · `V` bateria fraca
 
+## Autoria
+
+Projeto de Arthur Bernardo, desenvolvido em parceria com o Claude (Anthropic).
+
 ## Próximos passos
 
 1. Identificar central (chip, Android) e modelo do módulo CAN.
