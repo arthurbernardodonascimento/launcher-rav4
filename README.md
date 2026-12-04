@@ -23,7 +23,28 @@ Carro (CAN) ──► tomada OBD2 ──► divisor ──┬──► módulo C
 
 ## Teclas do protótipo
 
-`←`/`→` faixa · `↑`/`↓` volume · `R` ré · `S`/`N` câmbio · `L` faróis (dia/noite) · `4` 4WD LOCK · `B` ligar o carro · `P` celular · `A` estrada · `C` reserva · `H` motor quente · `V` bateria fraca
+As teclas simulam os sinais que, no carro, viriam da rede CAN.
+
+| Tecla | Simula |
+|---|---|
+| `←` / `→` | Faixa anterior / próxima |
+| `↑` / `↓` | Volume |
+| `R` | Engatar ré (abre a câmera) |
+| `S` / `N` | Câmbio em S (sequencial) / N |
+| `L` | Faróis: alterna dia/noite (tema e brilho noturno) |
+| `4` | 4WD LOCK (com menos de 40 km/h, o velocímetro vira bússola) |
+| `B` | Ligar o carro (animação de boas-vindas) |
+| `P` | Conectar/desconectar celular |
+| `I` | Chamada recebida |
+| `A` | Velocidade de estrada |
+| `C` | Combustível na reserva |
+| `H` | Motor quente |
+| `V` | Bateria fraca |
+| Clique nas portas | Abrir/fechar portas na tela Veículo |
+
+## Uso de IA
+
+O protótipo em HTML (`prototipo/`), incluindo todas as versões, foi feito com auxílio de IA (Claude, da Anthropic), a partir das ideias, decisões e revisões do autor.
 
 ## Autoria
 
