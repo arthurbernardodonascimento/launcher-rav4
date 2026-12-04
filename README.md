@@ -15,7 +15,7 @@ Launcher Android sob medida para a central multimídia (1024x600) de um Toyota R
 
 ```
 Carro (CAN) ──► tomada OBD2 ──► divisor ──┬──► módulo CAN atual ──► central (volante, ré, Android Auto/CarPlay)
-                                          └──► ESP8266 + MCP2515 (só escuta) ──USB──► launcher
+                                          └──► ESP8266 + MCP2515 (só le) ──USB──► launcher
 ```
 
 - O módulo CAN original continua cuidando do volante e da câmera de ré.
@@ -53,6 +53,6 @@ Projeto de Arthur Bernardo, desenvolvido em parceria com o Claude (Anthropic).
 ## Próximos passos
 
 1. Identificar central (chip, Android) e modelo do módulo CAN.
-2. Montar ESP8266 + módulo CAN MCP2515 (o ESP8266 não tem controlador CAN próprio) + divisor OBD2 + conversor 12V→5V com fusível.
-3. Firmware de escuta para mapear as mensagens CAN do carro.
+2. Montar ESP8266 + módulo CAN MCP2515 (o ESP8266 não tem controlador CAN próprio).
+3. Firmware de le para mapear as mensagens CAN do carro.
 4. Firmware final + app Android.
