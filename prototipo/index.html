@@ -15,6 +15,48 @@
   }
   [data-theme="rubi"]{ --accent:#e1252f; --accent2:#ff6b72; --gauge:var(--accent); --art:linear-gradient(140deg,#e1252f,#1a0c10 80%); }
   [data-theme="safira"]{ --accent:#3b6ff5; --accent2:#8aa8ff; --gauge:var(--accent); --art:linear-gradient(140deg,#3b6ff5,#0b1230 80%); --bg:#06080f; --panel:#10152a; --panel2:#161d36; --line:#232c4a; }
+  /* ===== Clássico 2013: visual das centrais da época — brilho "glossy", reflexos, papel de parede com explosão de luz laranja ===== */
+  [data-theme="retro"]{ --bg:#050403; --panel:#141210; --panel2:#24201c; --line:#3a332b; --text:#ffffff; --muted:#b9ab98; --silver:#e8dccb;
+    --accent:#ff9a1f; --accent2:#ffc15a; --gauge:#ffb444; --edge:rgba(255,255,255,.16); --art:linear-gradient(140deg,#ffb444,#7a2c00 55%,#120804);
+    --r:10px; --font:Tahoma,"Trebuchet MS",Arial,sans-serif; }
+  .ptitle{display:none}
+  .clock i{font-style:normal} .clock b{font-weight:inherit}
+  [data-theme="retro"]{
+    background:
+      radial-gradient(ellipse 38% 55% at 30% 62%, rgba(255,236,190,.55), transparent 60%),
+      radial-gradient(ellipse 60% 70% at 28% 60%, rgba(255,140,20,.55), transparent 70%),
+      conic-gradient(from 200deg at 30% 62%, transparent 0 8deg, rgba(255,190,90,.25) 10deg, transparent 13deg 40deg, rgba(255,170,60,.22) 43deg, transparent 47deg 95deg, rgba(255,200,110,.2) 98deg, transparent 102deg 160deg, rgba(255,160,50,.18) 165deg, transparent 170deg),
+      linear-gradient(160deg,#1a0f06,#050403 70%) !important; }
+  [data-theme="retro"] *{text-shadow:0 1px 2px rgba(0,0,0,.85)}
+  [data-theme="retro"] .status{background:linear-gradient(#4a4a4a,#1b1b1b 50%,#0b0b0b 51%,#000);border-bottom:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);color:#ddd}
+  [data-theme="retro"] .ptitle{display:flex;align-items:center;gap:6px;color:#fff;font-weight:700;font-size:17px;margin-right:8px}
+  [data-theme="retro"] .ptitle svg{width:20px;height:20px}
+  [data-theme="retro"] .clock{display:flex;gap:3px;align-items:center}
+  [data-theme="retro"] .clock i{display:inline-block;min-width:34px;text-align:center;padding:1px 4px;border-radius:5px;font-size:20px;font-weight:700;color:#fff;
+    background:linear-gradient(#3a3a3a,#161616 49%,#000 50%,#1d1d1d);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 2px #000}
+  [data-theme="retro"] .rail{background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(20,16,12,.7));border-right:1px solid #000;box-shadow:inset -1px 0 0 rgba(255,255,255,.08)}
+  [data-theme="retro"] .rk{color:#e9e1d6}
+  [data-theme="retro"] .rk svg{filter:drop-shadow(0 1px 1px #000)}
+  [data-theme="retro"] .rk.on{background:linear-gradient(#5a5a5a,#262626 50%,#111 51%,#2a2a2a);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 1px #000,0 0 10px rgba(255,154,31,.35)}
+  [data-theme="retro"] .rk.on svg{fill:var(--accent2)}
+  [data-theme="retro"] .rk.on::before{display:none}
+  [data-theme="retro"] .card{background:linear-gradient(180deg,rgba(40,36,32,.82),rgba(10,9,8,.88));border:1px solid rgba(0,0,0,.9);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.05),0 3px 10px rgba(0,0,0,.6)}
+  [data-theme="retro"] .card::after{content:"";position:absolute;left:0;right:0;top:0;height:42%;pointer-events:none;border-radius:var(--r) var(--r) 50% 50%/var(--r) var(--r) 14px 14px;
+    background:linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.02))}
+  [data-theme="retro"] .btn,[data-theme="retro"] .pill,[data-theme="retro"] .gears span,[data-theme="retro"] .key,[data-theme="retro"] .cb,[data-theme="retro"] .fab{
+    background:linear-gradient(#4b4b4b,#1e1e1e 50%,#0c0c0c 51%,#262626);border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+  [data-theme="retro"] .btn.big,[data-theme="retro"] .pill.sel,[data-theme="retro"] .gears span.on,[data-theme="retro"] .presets .pill.sel,[data-theme="retro"] .tabs .pill.sel{
+    background:linear-gradient(#ffd07a,#ff9a1f 50%,#d96a00 51%,#ffa53a);color:#1a0a00;border:1px solid #5a2a00;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 10px rgba(255,154,31,.45);text-shadow:none}
+  [data-theme="retro"] .btn.big svg{fill:#1a0a00}
+  [data-theme="retro"] .tog.on{background:linear-gradient(#ffc15a,#e07a0a)}
+  [data-theme="retro"] .gears{background:rgba(0,0,0,.5)}
+  [data-theme="retro"] .callbtn{background:linear-gradient(#7ef0b4,#22c55e 50%,#15993f 51%,#2bd46c)}
+  [data-theme="retro"] .callbtn svg{fill:#05260f}
+  [data-theme="retro"] #speedo .num{font-size:92px;font-weight:700;letter-spacing:-2px;fill:#fff;filter:drop-shadow(0 2px 2px #000)}
+  [data-theme="retro"] #speedo .tl{fill:#e8dccb;font-weight:700}
+  [data-theme="retro"] .lbl{color:#ffd9a0;letter-spacing:.6px;text-transform:none;font-size:14px}
+  [data-theme="retro"] .canbar .cb{border-radius:8px}
   [data-theme="claro"]{ --bg:#eef1f4; --panel:#fff; --panel2:#f3f5f8; --line:#dde2e8; --text:#11161c; --muted:#5d6875; --accent:#0088c7; --accent2:#0aa5e8; --silver:#4c5562; --gauge:#11161c; --edge:rgba(0,0,0,.06); --ok:#0e9f6e; --bad:#e11d48; --art:linear-gradient(140deg,#9aa3ae,#3b424c 80%); }
 
   *{box-sizing:border-box;margin:0;padding:0}
@@ -54,7 +96,16 @@
   #home{grid-template-columns:1.45fr 1fr;gap:10px}
   #speedpanel{display:flex;flex-direction:column;align-items:center;padding:16px 18px 14px}
   #speedpanel .cphead{align-self:stretch;display:flex;justify-content:space-between;align-items:center}
-  #speedo{flex:1;width:100%;min-height:0}
+  .dialwrap{flex:1;width:100%;min-height:0;position:relative}
+  #speedo,#compass{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s ease, transform .5s ease}
+  #compass{opacity:0;transform:scale(.94);pointer-events:none}
+  #speedpanel.compass #speedo{opacity:0;transform:scale(.94)}
+  #speedpanel.compass #compass{opacity:1;transform:none}
+  #compass .rose{transition:transform .3s linear}
+  #compass .ct{fill:var(--muted);font-size:13px} #compass .cc{fill:var(--text);font-size:20px;font-weight:600}
+  #compass .cn{fill:var(--c-lock)}
+  #compass .hdg{fill:var(--text);font-size:76px;font-weight:200}
+  #compass .card8{fill:var(--c-lock);font-size:22px;font-weight:700;letter-spacing:2px}
   #speedo .num{font-size:120px;font-weight:200;fill:var(--text);letter-spacing:-4px}
   #speedo .tick{stroke:var(--muted)} #speedo .tl{font-size:13px;fill:var(--muted)}
   .lock4{display:none;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:1px;padding:4px 10px;border-radius:999px;color:#1a1200;background:var(--c-lock);box-shadow:0 0 14px rgba(245,158,11,.45)}
@@ -182,8 +233,38 @@
   .queue span{color:var(--muted)}
 
   /* VEÍCULO */
-  #pcar{grid-template-columns:300px 1fr 1fr;grid-template-rows:1fr auto;gap:10px}
-  #topview{grid-row:1/3;display:flex;flex-direction:column;align-items:center;padding:14px}
+  #pcar{grid-template-columns:1fr 1fr 1fr 200px;grid-template-rows:1.25fr 1fr;gap:10px}
+  #profile{grid-column:1/4;display:flex;flex-direction:column;padding:14px 18px 12px}
+  .phead{display:flex;justify-content:space-between;align-items:center;min-height:24px}
+  #sideview{flex:1;min-height:0;width:100%}
+  .pchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .pchips div{background:var(--panel2);border-radius:12px;padding:7px 12px}
+  .pchips small{display:block;color:var(--silver);font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase}
+  .pchips b{font-size:16px;font-weight:600}
+  .sdoor{fill:var(--bad);opacity:0;transition:opacity .3s}
+  .sdoor.open{opacity:.55}
+  #sideview .tire{stroke:transparent;stroke-width:4;transition:stroke .4s}
+  #profile.lock #sideview .tire{stroke:var(--c-lock)}
+  #profile.lock #sideview .axle{opacity:1}
+  #sideview .axle{opacity:0;transition:opacity .4s}
+  /* 4WD LOCK: carro na terra — chão de terra, barro na lataria e poeira saindo das rodas */
+  #sideview .terrain,#sideview .mud,#sideview .dust{opacity:0;transition:opacity .7s ease}
+  #sideview .shadow{transition:opacity .7s}
+  #profile.lock #sideview .terrain,#profile.lock #sideview .mud{opacity:1}
+  #profile.lock #sideview .shadow{opacity:.2}
+  #sideview .dust circle{fill:#a88a63}
+  #profile.lock #sideview .dust{opacity:1}
+  #profile.lock #sideview .dust circle{animation:puff 1.6s ease-out infinite}
+  #profile.lock #sideview .dust circle:nth-child(2n){animation-delay:.5s}
+  #profile.lock #sideview .dust circle:nth-child(3n){animation-delay:1s}
+  @keyframes puff{0%{opacity:.55;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(26px,-10px) scale(1.6)}}
+  #sideview .dust circle{transform-box:fill-box;transform-origin:center}
+  #profile.lock{background:linear-gradient(180deg,var(--panel) 55%,color-mix(in srgb,#7a5835 22%,var(--panel)))}
+  #topview{grid-column:4;grid-row:1/3;display:flex;flex-direction:column;align-items:center;padding:14px}
+  #pcar .gauge svg{width:100%;height:100%;max-height:170px}
+  #pcar .obdrow{grid-column:3;grid-row:2;grid-template-columns:1fr;gap:6px}
+  #pcar .obdrow .card{padding:6px 12px;display:flex;justify-content:space-between;align-items:center}
+  #pcar .obdrow b{font-size:17px;margin:0}
   .carwrap{flex:1;width:100%;min-height:0;display:flex;justify-content:center}
   .carwrap svg{height:100%;max-width:100%}
   .door{fill:url(#gBody);stroke:rgba(0,0,0,.5);stroke-width:1.2;cursor:pointer;transform-box:fill-box;transition:transform .35s ease, fill .2s}
@@ -213,9 +294,25 @@
   .cam .warn{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);padding:6px 14px;border-radius:8px;font-size:12px;color:#ddd}
 
   /* AJUSTES */
-  #pset{grid-template-columns:1fr 1fr;gap:12px;align-content:start}
-  #pset .card{padding:16px 18px}
-  #pset h4{font-size:15px;font-weight:600;margin-bottom:10px}
+  #pset{grid-template-columns:190px 1fr;gap:10px}
+  .setnav{padding:10px;display:flex;flex-direction:column;gap:4px}
+  .sn{display:flex;align-items:center;gap:12px;padding:0 14px;height:56px;border-radius:12px;font-size:15px;font-weight:500;color:var(--muted)}
+  .sn svg.i{width:22px;height:22px}
+  .sn.on{background:var(--panel2);color:var(--text)} .sn.on svg{fill:var(--accent)}
+  .setbody{padding:16px 22px;overflow:auto}
+  .sec{display:none} .sec.on{display:block;animation:bIn .3s ease}
+  #pset h4{font-size:13px;font-weight:600;margin-bottom:6px;color:var(--silver);letter-spacing:1.2px;text-transform:uppercase}
+  #pset .h4s{margin-top:16px}
+  #pset .row{min-height:48px}
+  .slrow input{flex:1;max-width:300px;accent-color:var(--accent);height:28px}
+  .slrow b{width:44px;text-align:right;font-weight:600}
+  .seg{display:inline-flex;background:var(--panel2);border-radius:10px;padding:3px;gap:2px}
+  .seg i{font-style:normal;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted)}
+  .seg i.on{background:var(--text);color:var(--bg)}
+  .sub2{display:block;font-size:12px;color:var(--ok)}
+  .about{display:flex;flex-direction:column;align-items:center;padding:8px 0 14px}
+  .abmark{font-size:40px;font-weight:200;letter-spacing:14px;padding-left:14px;color:var(--silver)}
+  .abname{font-size:18px;font-weight:600;margin-top:2px} .abver{font-size:13px;color:var(--muted)}
   .themes{display:flex;gap:10px}
   .sw{flex:1;border-radius:14px;padding:10px;border:2px solid var(--line);font-size:13px;text-align:center}
   .sw.sel{border-color:var(--accent)}
@@ -238,6 +335,71 @@
   .vol .btn{width:36px;height:36px}
   .vol .btn svg{width:18px;height:18px}
   .vol b{width:26px;text-align:center}
+
+  /* ---------- telefone ---------- */
+  #pphone{grid-template-columns:360px 1fr;gap:10px}
+  .phhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .phstat{font-size:12px;color:var(--muted)}
+  .dialer{padding:14px 18px;display:flex;flex-direction:column}
+  .dnum{height:46px;font-size:32px;font-weight:300;text-align:center;letter-spacing:2px;white-space:nowrap;overflow:hidden}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1}
+  .key{border-radius:14px;background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:400}
+  .key small{font-size:9px;color:var(--muted);letter-spacing:1.5px;height:10px}
+  .drow{display:flex;justify-content:center;gap:16px;margin-top:10px}
+  .callbtn{width:64px;height:52px;border-radius:26px;background:var(--ok)}
+  .callbtn svg{fill:#fff}
+  .phlist{padding:14px 16px;display:flex;flex-direction:column;min-height:0}
+  .tabs{display:flex;gap:8px;margin-bottom:8px}
+  .tabs .pill{background:var(--panel2)}
+  .tabs .pill.sel{background:var(--text);color:var(--bg)}
+  .plist{overflow:auto;flex:1}
+  .pi{display:flex;align-items:center;gap:12px;padding:9px 6px;border-bottom:1px solid var(--line)}
+  .pi:last-child{border:0}
+  .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--panel2);color:var(--silver);flex:none}
+  .pi .nm{flex:1;min-width:0} .pi .nm b{display:block;font-weight:500;font-size:15px} .pi .nm small{color:var(--muted);font-size:12px}
+  .pi .nm small.miss{color:var(--bad)}
+  .pi .ca{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 18%,transparent)}
+  .pi .ca svg{width:18px;height:18px;fill:var(--ok)}
+  #call{position:absolute;inset:0;z-index:15;background:rgba(5,7,10,.94);backdrop-filter:blur(10px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+  #call.on{display:flex;animation:bIn .35s ease}
+  .cav{width:110px;height:110px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:38px;font-weight:300;color:#fff;margin-bottom:8px}
+  #call.ring .cav{animation:ring 1.4s ease-out infinite}
+  @keyframes ring{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}100%{box-shadow:0 0 0 34px rgba(52,211,153,0)}}
+  .cname{font-size:30px;font-weight:300;color:#fff} .cstate{color:#8792a2;font-size:15px}
+  .cbtns{display:flex;gap:46px;margin-top:30px}
+  .cbtns[hidden]{display:none}
+  .cb2{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#aab3bf}
+  .cb2 .btn{width:68px;height:68px} .cb2 .btn svg{width:28px;height:28px}
+  .cb2 .btn.ghost{background:#1b212a} .cb2 .btn.ghost svg{fill:#fff}
+  .cb2 .btn.ghost.on{background:#fff} .cb2 .btn.ghost.on svg{fill:#111}
+
+  /* ---------- som ---------- */
+  #psom{grid-template-columns:1.35fr 1fr;grid-template-rows:1fr auto;gap:10px}
+  .eqcard{grid-row:1/3;padding:14px 18px;display:flex;flex-direction:column}
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .presets .pill{background:var(--panel2);padding:7px 13px}
+  .presets .pill.sel{background:var(--text);color:var(--bg)}
+  .bands{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;min-height:0}
+  .band{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0}
+  .band b{font-size:13px;font-weight:600;height:16px}
+  .band small{font-size:11px;color:var(--muted)}
+  .track{flex:1;width:44px;border-radius:14px;background:var(--panel2);position:relative;cursor:pointer;touch-action:none}
+  .track::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:1px;background:var(--line)}
+  .track .fill{position:absolute;left:19px;width:6px;border-radius:3px;background:var(--gauge)}
+  .track .knob{position:absolute;left:6px;width:32px;height:18px;border-radius:9px;background:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .balcard{padding:14px 18px;display:flex;flex-direction:column;align-items:center}
+  .balcard .phhead{align-self:stretch}
+  .balpad{position:relative;width:200px;height:200px;border-radius:24px;background:var(--panel2);touch-action:none;cursor:pointer}
+  .seat{position:absolute;width:44px;height:52px;border-radius:12px 12px 8px 8px;background:var(--line)}
+  .s1{left:36px;top:30px}.s2{right:36px;top:30px}.s3{left:36px;bottom:30px}.s4{right:36px;bottom:30px}
+  .baldot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 25%,transparent);left:50%;top:50%;transition:left .15s,top .15s}
+  .bl{position:absolute;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+  .bl.t{top:6px;left:50%;transform:translateX(-50%)} .bl.b{bottom:6px;left:50%;transform:translateX(-50%)}
+  .bl.l{left:6px;top:50%;transform:translateY(-50%) rotate(-90deg)} .bl.r{right:6px;top:50%;transform:translateY(-50%) rotate(90deg)}
+  .balval{margin-top:8px;font-size:13px;color:var(--muted)}
+  .sndopts{padding:6px 18px}
+  .back{font-size:14px;font-weight:600;color:var(--text);background:var(--panel2);padding:5px 12px;border-radius:999px}
+  .setlink{cursor:pointer} .chev{color:var(--muted);font-size:14px}
 
   /* ---------- boas-vindas ---------- */
   #boot{position:absolute;inset:0;z-index:20;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;pointer-events:none;transition:opacity .7s ease}
@@ -276,8 +438,8 @@
 <body>
 <svg width="0" height="0" style="position:absolute">
   <defs>
-    <linearGradient id="gBody" x1="0" x2="1"><stop offset="0" stop-color="#2a3038"/><stop offset=".5" stop-color="#626b77"/><stop offset="1" stop-color="#2a3038"/></linearGradient>
-    <linearGradient id="gRoof" x1="0" x2="1"><stop offset="0" stop-color="#363d46"/><stop offset=".5" stop-color="#727b87"/><stop offset="1" stop-color="#363d46"/></linearGradient>
+    <linearGradient id="gBody" x1="0" x2="1"><stop offset="0" stop-color="#0b0d10"/><stop offset=".5" stop-color="#3a4049"/><stop offset="1" stop-color="#0b0d10"/></linearGradient>
+    <linearGradient id="gRoof" x1="0" x2="1"><stop offset="0" stop-color="#101318"/><stop offset=".5" stop-color="#4a515b"/><stop offset="1" stop-color="#101318"/></linearGradient>
     <linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090c10"/><stop offset="1" stop-color="#202a35"/></linearGradient>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></symbol>
     <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></symbol>
@@ -286,7 +448,13 @@
     <symbol id="i-car" viewBox="0 0 24 24"><path d="M18.9 6a1.5 1.5 0 0 0-1.4-1h-11a1.5 1.5 0 0 0-1.4 1L3 12v8c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-1h12v1c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-8zM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3M5 11l1.5-4.5h11L19 11z"/></symbol>
     <symbol id="i-proj" viewBox="0 0 24 24"><path d="M3 5c0-1.1.9-2 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6v2h3v2H8v-2h3v-2H5a2 2 0 0 1-2-2zm2 0v10h14V5zm3 2h3v3H8zm5 0h3v3h-3zm-5 4h3v2H8zm5 0h3v2h-3z"/></symbol>
     <symbol id="i-apps" viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></symbol>
-    <symbol id="i-set" viewBox="0 0 24 24"><path d="M18.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L14 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L5.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L10 21h4l.4-2.6a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m1 15h-2v-6h2zm0-8h-2V7h2z"/></symbol>
+    <symbol id="i-eq"viewBox="0 0 24 24"><path d="M5 3h2v8h2v2H7v8H5v-8H3v-2h2zm6 0h2v4h2v2h-2v12h-2V9H9V7h2zm6 0h2v12h2v2h-2v4h-2v-4h-2v-2h2z"/></symbol>
+    <symbol id="i-end" viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.2.3-4.6.8v3.1c0 .4-.2.7-.6.9-1 .5-1.9 1.1-2.6 1.8-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 13.1a1 1 0 0 1 0-1.4C3.4 8.8 7.5 7 12 7s8.6 1.8 11.7 4.7a1 1 0 0 1 0 1.4l-2.5 2.5c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.8-.7-1.7-1.3-2.6-1.8a1 1 0 0 1-.6-.9V9.8C15.2 9.3 13.6 9 12 9"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3m5.3-3A5.3 5.3 0 0 1 12 16.1 5.3 5.3 0 0 1 6.7 11H5a7 7 0 0 0 6 6.7V21h2v-3.3a7 7 0 0 0 6-6.7z"/></symbol>
+    <symbol id="i-del" viewBox="0 0 24 24"><path d="M22 3H7c-.7 0-1.2.3-1.6.9L0 12l5.4 8.1c.4.5.9.9 1.6.9h15a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m-3 12.6L17.6 17 14 13.4 10.4 17 9 15.6l3.6-3.6L9 8.4 10.4 7l3.6 3.6L17.6 7 19 8.4 15.4 12z"/></symbol>
+    <symbol id="i-set"viewBox="0 0 24 24"><path d="M18.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L14 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L5.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L10 21h4l.4-2.6a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5v14l10-7zm11 0h3v14h-3z"/></symbol>
@@ -304,6 +472,20 @@
 
 <div id="screen" data-theme="rav4">
   <div class="toast" id="toast">Volume 12</div>
+  <div id="call">
+    <div class="cav" id="cav">MS</div>
+    <div class="cname" id="cname">Maria Silva</div>
+    <div class="cstate" id="cstate">Chamada recebida · Celular</div>
+    <div class="cbtns" id="cring">
+      <div class="cb2"><div class="btn tap" data-act="decline" style="background:var(--bad)"><svg style="fill:#fff"><use href="#i-end"/></svg></div>Recusar</div>
+      <div class="cb2"><div class="btn tap" data-act="answer" style="background:var(--ok)"><svg style="fill:#fff"><use href="#i-phone"/></svg></div>Atender</div>
+    </div>
+    <div class="cbtns" id="cin" hidden>
+      <div class="cb2"><div class="btn tap ghost" data-act="mute"><svg><use href="#i-mic"/></svg></div><span id="mutelbl">Mudo</span></div>
+      <div class="cb2"><div class="btn tap" data-act="hangup" style="background:var(--bad)"><svg style="fill:#fff"><use href="#i-end"/></svg></div>Encerrar</div>
+      <div class="cb2"><div class="btn tap ghost" data-act="handset"><svg><use href="#i-phone"/></svg></div>No celular</div>
+    </div>
+  </div>
   <div id="boot">
     <div class="bmark">RAV4</div>
     <div class="bline"><i></i></div>
@@ -324,7 +506,7 @@
 
   <!-- STATUS -->
   <div class="status">
-    <div class="l"><span class="clock" id="clock">14:32</span><span id="date">qui, 3 dez</span></div>
+    <div class="l"><span class="ptitle" id="ptitle"><svg class="i"><use href="#i-home"/></svg><span id="ptitletxt">Menu Principal</span></span><span class="clock" id="clock">14:32</span><span id="date">qui, 3 dez</span></div>
     <div class="r">
       <span class="chip cp" id="projchip">Android Auto pronto</span>
       <span><svg class="i"><use href="#i-bt"/></svg> Celular</span>
@@ -337,8 +519,11 @@
     <section class="page on" id="home">
       <div class="card" id="speedpanel">
         <div class="alerts" id="alerts"></div>
-        <div class="cphead"><span class="lbl">Velocidade</span><span style="display:flex;gap:8px;align-items:center"><span class="lock4" id="lock4"><svg viewBox="0 0 24 24"><path d="M7 3h2v4h6V3h2v4a2 2 0 0 1-2 2h-2v6h2a2 2 0 0 1 2 2v4h-2v-4H9v4H7v-4a2 2 0 0 1 2-2h2V9H9a2 2 0 0 1-2-2z"/></svg>4WD LOCK</span></span></div>
-        <svg viewBox="0 0 400 330" id="speedo"></svg>
+        <div class="cphead"><span class="lbl" id="splbl">Velocidade</span><span style="display:flex;gap:8px;align-items:center"><span class="lock4" id="lock4"><svg viewBox="0 0 24 24"><path d="M7 3h2v4h6V3h2v4a2 2 0 0 1-2 2h-2v6h2a2 2 0 0 1 2 2v4h-2v-4H9v4H7v-4a2 2 0 0 1 2-2h2V9H9a2 2 0 0 1-2-2z"/></svg>4WD LOCK</span></span></div>
+        <div class="dialwrap">
+          <svg viewBox="0 0 400 330" id="speedo"></svg>
+          <svg viewBox="0 0 400 330" id="compass"></svg>
+        </div>
         <div class="gears" id="gears"><span>P</span><span>R</span><span>N</span><span>D</span><span>S</span></div>
         <div class="cpfoot" id="cpfoot">Todas as portas fechadas</div>
       </div>
@@ -411,8 +596,18 @@
 
     <!-- VEÍCULO -->
     <section class="page" id="pcar">
+      <div class="card" id="profile">
+        <div class="phead"><span class="lbl">Toyota RAV4 · 2013</span><span class="lock4" data-lockmirror>4WD LOCK</span></div>
+        <svg viewBox="0 0 640 222" id="sideview" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="pchips">
+          <div><small>Autonomia</small><b>386 km</b></div>
+          <div><small>Combustível</small><b id="pfuel">62%</b></div>
+          <div><small>Odômetro</small><b>84.512 km</b></div>
+          <div><small>Próx. revisão</small><b>em 2.340 km</b></div>
+        </div>
+      </div>
       <div class="card" id="topview">
-        <div style="align-self:stretch;display:flex;justify-content:space-between;align-items:center"><span class="lbl">Portas <span class="srcbadge">CAN</span></span><span class="lock4" data-lockmirror>4WD LOCK</span></div>
+        <div style="align-self:stretch;display:flex;justify-content:space-between;align-items:center"><span class="lbl">Portas <span class="srcbadge">CAN</span></span></div>
         <div class="carwrap" data-car></div>
         <div class="doorst" id="doorst">Todas as portas fechadas</div>
       </div>
@@ -422,6 +617,47 @@
         <div class="card"><small>Consumo instant.<span class="srcbadge">OBD</span></small><b id="o-inst">11,4 km/l</b></div>
         <div class="card"><small>Bateria<span class="srcbadge">OBD</span></small><b>14,2 V</b></div>
         <div class="card"><small>Falhas (DTC)<span class="srcbadge">OBD</span></small><b style="color:var(--ok)">Nenhuma</b></div>
+      </div>
+    </section>
+
+    <!-- TELEFONE (Bluetooth via serviço de telefone da central) -->
+    <section class="page" id="pphone">
+      <div class="card dialer">
+        <div class="phhead"><span class="lbl">Galaxy S23</span><span class="phstat">Bateria 80% · Sinal ▂▄▆█</span></div>
+        <div class="dnum" id="dnum"></div>
+        <div class="keys" id="keys"></div>
+        <div class="drow">
+          <div class="btn tap callbtn" data-act="dial"><svg><use href="#i-phone"/></svg></div>
+          <div class="btn tap" data-act="del" style="background:var(--panel2)"><svg><use href="#i-del"/></svg></div>
+        </div>
+      </div>
+      <div class="card phlist">
+        <div class="tabs" id="phtabs"><span class="pill tap sel" data-tab="rec">Recentes</span><span class="pill tap" data-tab="fav">Favoritos</span><span class="pill tap" data-tab="ctt">Contatos</span></div>
+        <div class="plist" id="plist"></div>
+      </div>
+    </section>
+
+    <!-- SOM (serviço de áudio da central) -->
+    <section class="page" id="psom">
+      <div class="card eqcard">
+        <div class="phhead"><span style="display:flex;align-items:center;gap:10px"><span class="back tap" data-go="set">‹ Ajustes</span><span class="lbl">Equalizador</span></span><span class="srcbadge">CENTRAL</span></div>
+        <div class="presets" id="presets"></div>
+        <div class="bands" id="bands"></div>
+      </div>
+      <div class="card balcard">
+        <div class="phhead"><span class="lbl">Balanço e fader</span><span class="more tap" data-act="center">Centralizar</span></div>
+        <div class="balpad" id="balpad">
+          <div class="seat s1"></div><div class="seat s2"></div><div class="seat s3"></div><div class="seat s4"></div>
+          <div class="baldot" id="baldot"></div>
+          <span class="bl t">Frente</span><span class="bl b">Trás</span><span class="bl l">Esq</span><span class="bl r">Dir</span>
+        </div>
+        <div class="balval" id="balval">Centro</div>
+      </div>
+      <div class="card sndopts">
+        <div class="row">Loudness (reforço em volume baixo) <span class="tog on tap"></span></div>
+        <div class="row">Subwoofer <span class="tog tap"></span></div>
+        <div class="row">Volume sobe com a velocidade <span class="tog on tap"></span></div>
+        <div class="row">Baixar música durante navegação <span class="tog on tap"></span></div>
       </div>
     </section>
 
@@ -442,31 +678,83 @@
 
     <!-- AJUSTES -->
     <section class="page" id="pset">
-      <div class="card">
+      <div class="card setnav" id="setnav">
+        <div class="sn tap on" data-sec="tela"><svg class="i"><use href="#i-sun"/></svg>Tela</div>
+        <div class="sn tap" data-sec="som"><svg class="i"><use href="#i-eq"/></svg>Som</div>
+        <div class="sn tap" data-sec="con"><svg class="i"><use href="#i-bt"/></svg>Conexões</div>
+        <div class="sn tap" data-sec="vei"><svg class="i"><use href="#i-car"/></svg>Veículo</div>
+        <div class="sn tap" data-sec="sob"><svg class="i"><use href="#i-info"/></svg>Sobre</div>
+      </div>
+      <div class="card setbody">
+      <!-- TELA -->
+      <div class="sec on" data-sec="tela">
         <h4>Tema</h4>
         <div class="themes">
           <div class="sw tap sel" data-th="rav4"><i style="background:linear-gradient(90deg,#10141a,#00a8e8)"></i>RAV4</div>
           <div class="sw tap" data-th="rubi"><i style="background:#e1252f"></i>Rubi</div>
           <div class="sw tap" data-th="safira"><i style="background:#3b6ff5"></i>Safira</div>
           <div class="sw tap" data-th="claro"><i style="background:#eef1f4;border:1px solid #ccc"></i>Diurno</div>
+          <div class="sw tap" data-th="retro"><i style="background:radial-gradient(circle at 30% 40%,#ffd27a,#e0700f 35%,#1a0d05 75%)"></i>Clássico 2013</div>
         </div>
         <div class="row" style="margin-top:8px">Tema diurno automático (faróis via CAN) <span class="tog on tap" id="autotheme"></span></div>
-      </div>
-      <div class="card">
-        <h4>Integrações</h4>
-        <div class="row">Abrir Android Auto / CarPlay ao conectar <span class="tog on tap"></span></div>
-        <div class="row">Botões do volante (CAN) <span class="tog on tap"></span></div>
-        <div class="row">Câmera ao engatar ré (CAN) <span class="tog on tap"></span></div>
+        <h4 class="h4s">Brilho</h4>
+        <div class="row slrow"><span>☀ Dia</span><input type="range" min="20" max="100" value="100" id="brday"><b id="brdayv">100%</b></div>
+        <div class="row slrow"><span>☾ Noite (faróis ligados)</span><input type="range" min="10" max="100" value="80" id="brnight"><b id="brnightv">80%</b></div>
+        <h4 class="h4s">Hora</h4>
+        <div class="row">Formato <span class="seg" data-seg="hfmt"><i class="tap on" data-v="24">24 h</i><i class="tap" data-v="12">12 h</i></span></div>
         <div class="row">Modo foco acima de 80 km/h <span class="tog tap" id="focustog"></span></div>
-        <div class="row">Adaptador OBD2 (motor) <span class="tog on tap"></span></div>
-        <div class="row">Próxima curva do Waze/Maps <span class="tog on tap"></span></div>
+      </div>
+      <!-- SOM -->
+      <div class="sec" data-sec="som">
+        <h4>Som</h4>
+        <div class="row tap setlink" data-go="som"><span><svg class="i" style="width:18px;height:18px;vertical-align:-4px;margin-right:8px;fill:var(--silver)"><use href="#i-eq"/></svg>Equalizador, balanço e fader</span><span class="chev" id="eqsum">Plano ›</span></div>
+        <div class="row slrow"><span>Volume ao ligar o carro</span><input type="range" min="0" max="30" value="12" id="volstart"><b id="volstartv">12</b></div>
+        <div class="row">Som de toque nos botões <span class="tog tap"></span></div>
+        <div class="row">Avisos sonoros do carro (portas, 4WD) <span class="tog on tap"></span></div>
+      </div>
+      <!-- CONEXÕES -->
+      <div class="sec" data-sec="con">
+        <h4>Celular</h4>
+        <div class="row"><span>Galaxy S23 <small class="sub2">conectado · Bluetooth</small></span><span class="chev">Esquecer ›</span></div>
+        <div class="row">Abrir Android Auto / CarPlay ao conectar <span class="tog on tap"></span></div>
+        <div class="row">Ler mensagens em voz alta <span class="tog tap"></span></div>
+        <h4 class="h4s">Navegação</h4>
+        <div class="row">Próxima curva do Waze/Maps na tela inicial <span class="tog on tap"></span></div>
+        <div class="row">Alertas de radar <span class="tog on tap"></span></div>
+        <div class="row">App de navegação padrão <span class="seg" data-seg="navapp"><i class="tap on" data-v="waze">Waze</i><i class="tap" data-v="maps">Maps</i></span></div>
+      </div>
+      <!-- VEÍCULO -->
+      <div class="sec" data-sec="vei">
+        <h4>Unidades</h4>
+        <div class="row">Velocidade e distância <span class="seg" data-seg="dist"><i class="tap on" data-v="km">km/h · km</i><i class="tap" data-v="mi">mph · mi</i></span></div>
+        <div class="row">Temperatura <span class="seg" data-seg="temp"><i class="tap on" data-v="c">°C</i><i class="tap" data-v="f">°F</i></span></div>
+        <div class="row">Consumo <span class="seg" data-seg="cons"><i class="tap on" data-v="kml">km/l</i><i class="tap" data-v="l100">l/100 km</i></span></div>
+        <h4 class="h4s">Recursos</h4>
+        <div class="row">Bússola no 4WD LOCK (abaixo de 40 km/h) <span class="tog on tap" id="compasstog"></span></div>
+        <div class="row">Botões do volante <span class="tog on tap"></span></div>
+        <div class="row">Câmera ao engatar ré <span class="tog on tap"></span></div>
+        <div class="row">Dados do motor (OBD2) <span class="tog on tap"></span></div>
+      </div>
+      <!-- SOBRE -->
+      <div class="sec" data-sec="sob">
+        <div class="about">
+          <div class="abmark">RAV4</div>
+          <div class="abname">Launcher RAV4</div>
+          <div class="abver">Versão 0.5.0 (protótipo) · 03/12/2026</div>
+        </div>
+        <div class="row">Veículo <span class="chev">Toyota RAV4 2013 · 4x4</span></div>
+        <div class="row">Tela <span class="chev">1024 × 600</span></div>
+        <div class="row">Android da central <span class="chev">a confirmar</span></div>
+        <div class="row tap" data-act="update">Verificar atualizações <span class="chev">›</span></div>
+        <div class="row tap" data-act="reset" style="color:var(--bad)">Restaurar padrões <span class="chev">›</span></div>
+      </div>
       </div>
     </section>
   </main>
 
   <!-- BARRA CAN -->
   <div class="canbar">
-    <div class="cb"><svg class="i"><use href="#i-temp"/></svg><b>27°C</b><span style="color:var(--muted)">ext.</span></div>
+    <div class="cb"><svg class="i"><use href="#i-temp"/></svg><b id="exttemp">27°C</b><span style="color:var(--muted)">ext.</span></div>
     <div class="cb tap" data-act="ac"><svg class="i"><use href="#i-fan"/></svg><span class="ac" id="ac">A/C</span><b id="actemp">22°C</b><span style="color:var(--muted)" id="acfan">vent. 3</span></div>
     <div class="cb" id="cbdoor"><svg class="i"><use href="#i-door"/></svg><span id="cbdoortxt">Portas fechadas</span></div>
     <div class="cb grow"><svg class="i"><use href="#i-fuel"/></svg><div class="mini" style="flex:1;margin:0"><i id="fuelbar" style="width:62%;background:var(--silver)"></i></div><b id="fuelpct">62%</b></div>
@@ -477,7 +765,7 @@
     </div>
   </div>
 </div>
-<div class="hint">Simulação do CAN: <kbd>←</kbd>/<kbd>→</kbd> faixa · <kbd>↑</kbd>/<kbd>↓</kbd> volume · <kbd>R</kbd> ré · <kbd>S</kbd>/<kbd>N</kbd> câmbio · <kbd>L</kbd> faróis (dia/noite) · <kbd>4</kbd> 4WD LOCK · <kbd>B</kbd> ligar o carro · <kbd>P</kbd> celular · toque nas portas do carro</div>
+<div class="hint">Simulação do CAN: <kbd>←</kbd>/<kbd>→</kbd> faixa · <kbd>↑</kbd>/<kbd>↓</kbd> volume · <kbd>R</kbd> ré · <kbd>S</kbd>/<kbd>N</kbd> câmbio · <kbd>L</kbd> faróis (dia/noite) · <kbd>4</kbd> 4WD LOCK · <kbd>B</kbd> ligar o carro · <kbd>P</kbd> celular · <kbd>I</kbd> chamada recebida · toque nas portas do carro</div>
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -485,16 +773,22 @@ const screen=$('#screen');
 function fit(){ const s=Math.min(innerWidth/1040,(innerHeight-30)/616); screen.style.transform=`translate(-50%,-50%) scale(${s})`; }
 addEventListener('resize',fit); fit();
 
+/* preferências (Ajustes) */
+const S={hfmt:'24',dist:'km',temp:'c',cons:'kml',navapp:'waze'};
+const kmh=v=>S.dist==='mi'?v*0.621:v, U=()=>S.dist==='mi'?'mph':'km/h';
 function tick(){ const d=new Date();
-  $('#clock').textContent=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  let h=d.getHours(), ap=''; if(S.hfmt==='12'){ ap=h<12?' AM':' PM'; h=h%12||12; }
+  const hh=String(h).padStart(2,'0'), mm=String(d.getMinutes()).padStart(2,'0');
+  $('#clock').innerHTML=`<i>${hh}</i><b>:</b><i>${mm}</i>${ap?`<small style="font-size:12px;margin-left:4px">${ap.trim()}</small>`:''}`;
   $('#date').textContent=d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,''); }
 tick(); setInterval(tick,10000);
 
-const pages={home:'home',nav:'pnav',media:'pmedia',car:'pcar',apps:'papps',cam:'pcam',set:'pset',phone:'papps',proj:'pproj'};
+const pages={home:'home',nav:'pnav',media:'pmedia',car:'pcar',apps:'papps',cam:'pcam',set:'pset',phone:'pphone',som:'psom',proj:'pproj'};
 let headlights=true;
 function setTheme(th){ screen.dataset.theme=th; $$('.sw').forEach(s=>s.classList.toggle('sel',s.dataset.th===th)); }
 let current='home', beforeCam='home', mode=0, ti=0, pos=72, playing=true, vol=12, ac=true;
-function go(p){ current=p; $$('.page').forEach(e=>e.classList.toggle('on',e.id===pages[p])); $$('.rk').forEach(e=>e.classList.toggle('on',e.dataset.go===p)); }
+function go(p){ current=p; $$('.page').forEach(e=>e.classList.toggle('on',e.id===pages[p])); $('#ptitletxt').textContent={home:'Menu Principal',nav:'Navegação',media:'Mídia',phone:'Telefone',car:'Veículo',apps:'Aplicativos',set:'Configurações',som:'Som',proj:'Projeção',cam:'Câmera de Ré'}[p]||'';
+  const rp=p==='som'?'set':p; $$('.rk').forEach(e=>e.classList.toggle('on',e.dataset.go===rp)); }
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1400); }
 
 document.addEventListener('click',e=>{
@@ -532,7 +826,50 @@ const carSVG=()=>`<svg viewBox="-24 4 268 428" preserveAspectRatio="xMidYMid mee
   <path d="M38 160 L20 164 Q15 172 22 179 L38 177Z M182 160 L200 164 Q205 172 198 179 L182 177Z" fill="#2a3038" stroke="rgba(255,255,255,.12)"/>
 </svg>`;
 $$('[data-car]').forEach(c=>c.innerHTML=carSVG());
-function doors(){ $$('.door').forEach(d=>d.classList.toggle('open',dopen[+d.dataset.door]));
+/* RAV4 (XA40, 2013) de perfil, lado do motorista, frente para a esquerda. Ilustração própria. */
+function wheelSVG(cx,cy){
+  let spokes=''; for(let i=0;i<5;i++) spokes+=`<path d="M${cx-3.2} ${cy-7} L${cx-6} ${cy-26} L${cx+6} ${cy-26} L${cx+3.2} ${cy-7}Z" transform="rotate(${i*72} ${cx} ${cy})"/>`;
+  return `<g><circle class="tire" cx="${cx}" cy="${cy}" r="40" fill="#0a0c0f"/>
+    <circle cx="${cx}" cy="${cy}" r="29" fill="url(#gRim)"/><circle cx="${cx}" cy="${cy}" r="27" fill="#1a1e24"/>
+    <g fill="url(#gRim)">${spokes}</g><circle cx="${cx}" cy="${cy}" r="7" fill="#9aa3ae"/><circle cx="${cx}" cy="${cy}" r="3" fill="#2a3038"/></g>`;
+}
+$('#sideview').innerHTML=`<defs>
+    <linearGradient id="gSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a626d"/><stop offset=".18" stop-color="#2a2f36"/><stop offset=".55" stop-color="#121519"/><stop offset="1" stop-color="#07080a"/></linearGradient>
+    <linearGradient id="gDirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5835"/><stop offset="1" stop-color="#3b2a19"/></linearGradient>
+    <linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3e8ee"/><stop offset="1" stop-color="#6b7480"/></linearGradient>
+  </defs>
+  <clipPath id="bodyClip"><path d="M62 166 L52 160 Q44 148 46 132 Q48 120 60 116 L104 104 Q160 96 214 92 L264 52 Q278 43 300 42 L470 46 Q512 49 534 60 L566 92 L576 128 Q580 148 576 162 L566 166 L516 166 A46 46 0 0 0 424 166 L196 166 A46 46 0 0 0 104 166 Z"/></clipPath>
+  <g class="terrain"><path d="M0 222 L0 203 Q40 196 90 201 Q150 208 210 202 Q270 197 330 203 Q400 209 470 202 Q540 196 640 202 L640 222Z" fill="url(#gDirt)"/>
+    <g fill="#8a6a44"><ellipse cx="40" cy="208" rx="9" ry="4"/><ellipse cx="262" cy="211" rx="6" ry="3"/><ellipse cx="362" cy="214" rx="11" ry="4"/><ellipse cx="600" cy="209" rx="8" ry="3"/><ellipse cx="120" cy="216" rx="5" ry="2"/></g></g>
+  <ellipse class="shadow" cx="320" cy="206" rx="290" ry="9" fill="#000" opacity=".45"/>
+  <g transform="translate(0,-41) scale(1,1.2)">
+  <path d="M62 166 L52 160 Q44 148 46 132 Q48 120 60 116 L104 104 Q160 96 214 92 L264 52 Q278 43 300 42 L470 46 Q512 49 534 60 L566 92 L576 128 Q580 148 576 162 L566 166 L516 166 A46 46 0 0 0 424 166 L196 166 A46 46 0 0 0 104 166 Z" fill="url(#gSide)" stroke="rgba(255,255,255,.32)" stroke-width="1.2"/>
+  <g class="mud" clip-path="url(#bodyClip)"><path d="M30 170 L30 140 Q52 130 70 141 Q86 128 104 137 Q124 126 146 135 Q170 140 196 132 Q228 141 260 134 Q300 143 340 135 Q380 142 420 134 Q452 141 484 132 Q510 139 536 130 Q556 137 590 128 L600 170Z" fill="#6e4f2f" opacity=".9"/>
+    <g fill="#7d5a36"><circle cx="90" cy="124" r="3"/><circle cx="170" cy="126" r="2.5"/><circle cx="250" cy="125" r="2"/><circle cx="330" cy="127" r="3"/><circle cx="410" cy="124" r="2.5"/><circle cx="500" cy="122" r="3"/><circle cx="545" cy="120" r="2"/><circle cx="220" cy="119" r="1.6"/><circle cx="455" cy="118" r="1.8"/></g></g>
+  <path d="M104 166 A46 46 0 0 1 196 166 M424 166 A46 46 0 0 1 516 166" stroke="#14171c" stroke-width="8" fill="none"/>
+  <path d="M196 166 L424 166 L424 155 L196 157Z M516 166 L566 166 L574 150 L520 153Z M62 166 L104 166 L102 155 L54 157Z" fill="#14171c"/>
+  <path d="M238 96 L274 56 Q286 50 304 50 L466 53 Q502 56 526 68 L548 82 L500 86 Z" fill="url(#gGlass)"/>
+  <path d="M356 51 L365 51 L366 92 L357 93Z" fill="#0d1014"/>
+  <path d="M461 53 L473 54 L483 88 L471 89Z" fill="#0d1014"/>
+  <path d="M300 40 L470 44 Q494 46 508 51" stroke="#cfd6de" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M318 43 v-3 M462 46 v-3" stroke="#8a939f" stroke-width="4"/>
+  <path d="M492 49 Q520 51 538 62" stroke="#1b1f25" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M114 113 Q330 104 572 96" stroke="rgba(255,255,255,.24)" stroke-width="1.5" fill="none"/>
+  <path d="M120 138 Q330 131 576 124" stroke="rgba(0,0,0,.28)" stroke-width="1.2" fill="none"/>
+  <path d="M238 96 L212 128 L208 158 M361 94 L363 158 M486 88 L492 116" stroke="rgba(0,0,0,.45)" stroke-width="1.4" fill="none"/>
+  <rect x="326" y="103" width="20" height="4" rx="2" fill="#2a3038"/><rect x="450" y="100" width="20" height="4" rx="2" fill="#2a3038"/>
+  <path d="M240 90 Q252 81 266 86 L264 98 L244 99Z" fill="#3a414b" stroke="rgba(255,255,255,.15)"/>
+  <path d="M60 116 L104 104 L122 110 L68 128Z" fill="#eef5ff" opacity=".92"/>
+  <path d="M48 142 L76 138 L80 154 L52 157Z" fill="#0d1014"/>
+  <path d="M562 90 L570 94 L576 124 L566 122Z" fill="#d11f2d"/>
+  <path class="sdoor" data-door="0" d="M238 97 L360 95 L362 157 L210 159 L212 129Z"/>
+  <path class="sdoor" data-door="2" d="M366 95 L486 89 L492 116 Q470 122 462 148 L462 157 L364 158Z"/>
+  <path class="sdoor" data-door="4" d="M534 61 L566 93 L574 126 L556 126 L548 84Z"/>
+  </g>
+  <path class="axle" d="M150 200 L470 200" stroke="var(--c-lock)" stroke-width="3" stroke-dasharray="6 6"/>
+  ${wheelSVG(150,164)}${wheelSVG(470,164)}
+  <g class="dust"><circle cx="528" cy="196" r="9"/><circle cx="550" cy="189" r="12"/><circle cx="578" cy="194" r="8"/><circle cx="206" cy="198" r="7"/><circle cx="226" cy="191" r="9"/></g>`;
+function doors(){ $$('.door,.sdoor').forEach(d=>d.classList.toggle('open',dopen[+d.dataset.door]));
   const open=DOORS.filter((_,i)=>dopen[i]);
   $('#doorst').textContent=open.length?'Aberta: '+open.join(', '):'Todas as portas fechadas';
   $('#cpfoot').textContent=$('#doorst').textContent; $('#cpfoot').classList.toggle('alert',open.length>0);
@@ -545,6 +882,10 @@ function renderTrack(){ const [t,a,d]=tracks[ti];
   $$('[data-t]').forEach(e=>e.textContent=t); $$('[data-a]').forEach(e=>e.textContent=a); $$('.dur').forEach(e=>e.textContent=fmt(d));
   $('#queue').innerHTML=tracks.map((x,i)=>`<div class="${i===ti?'now':''}">${x[0]} <span>${x[1]} · ${fmt(x[2])}</span></div>`).join(''); }
 function act(a){
+  if(phoneAct(a)) return;
+  if(a==='center'){ setBal(0,0); return; }
+  if(a==='update'){ toast('Você já está na versão mais recente'); return; }
+  if(a==='reset'){ toast('Padrões restaurados'); setTimeout(()=>location.reload(),900); return; }
   if(a==='play'){ playing=!playing; $$('.pp').forEach(u=>u.setAttribute('href',playing?'#i-pause':'#i-play')); }
   if(a==='next'||a==='prev'){ ti=(ti+(a==='next'?1:tracks.length-1))%tracks.length; pos=0; renderTrack(); toast('▶ '+tracks[ti][0]); }
   if(a==='vol+'||a==='vol-'){ vol=Math.max(0,Math.min(30,vol+(a==='vol+'?1:-1))); $('#vol').textContent=vol; toast('Volume '+vol); }
@@ -565,6 +906,7 @@ addEventListener('keydown',e=>{ const k=e.key.toLowerCase();
   if(k==='n'){ setGear(gear==='N'?'D':'N'); }
   if(k==='b'){ boot(); }
   if(k==='4'){ setLock(!lock4); }
+  if(k==='i'){ incoming(CONTACTS[0]); }
   if(k==='a'){ highway=!highway; toast(highway?'Simulando estrada (100 km/h)':'Simulando cidade'); }
   if(k==='c'){ fuelLow=!fuelLow; }
   if(k==='h'){ hot=!hot; }
@@ -609,7 +951,7 @@ const sArc=(f,rr)=>{const s=sPt(0,rr),e=sPt(Math.max(f,0.0005),rr);return `M${s}
       <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--c-lock)" stroke-width="3" stroke-linecap="round"/>
       <text x="${tx}" y="${ty+4}" text-anchor="middle" class="tl" style="fill:var(--c-lock);font-weight:700">40</text>`; })()}</g>
     <text id="snum" class="num" x="200" y="214" text-anchor="middle">0</text>
-    <text x="200" y="246" text-anchor="middle" class="tl" style="font-size:16px;letter-spacing:2px">KM/H</text>`;
+    <text id="sunit" x="200" y="246" text-anchor="middle" class="tl" style="font-size:16px;letter-spacing:2px">KM/H</text>`;
 })();
 let lock4=false;
 /* 4WD LOCK do RAV4: trava o acoplamento 50/50 e solta sozinho acima de 40 km/h (sinal via CAN) */
@@ -634,10 +976,10 @@ function renderAlerts(tmp){
   $('#fuelpct').textContent=fuelLow?'9%':'62%'; $('#fuelbar').style.width=fuelLow?'9%':'62%';
   $('#fuelbar').style.background=fuelLow?'var(--warn)':'var(--silver)';
 }
-function setLock(on){ lock4=on; if(on) lockAt=Date.now(); $$('#lock4,[data-lockmirror]').forEach(e=>e.classList.toggle('on',on)); toast(on?'4WD LOCK ligado':'4WD LOCK desligado'); }
+function setLock(on){ lock4=on; if(on) lockAt=Date.now(); $$('#lock4,[data-lockmirror]').forEach(e=>e.classList.toggle('on',on)); $('#profile').classList.toggle('lock',on); toast(on?'4WD LOCK ligado':'4WD LOCK desligado'); }
 let shown=0, target=0, sweeping=false, gear='P', t=0;
 function drawSpeed(v){ const f=Math.min(1,v/VMAX); $('#sv').setAttribute('d',sArc(f,SC.r)); const [x,y]=sPt(f,SC.r);
-  $('#sdot').setAttribute('cx',x); $('#sdot').setAttribute('cy',y); $('#snum').textContent=Math.round(v); }
+  $('#sdot').setAttribute('cx',x); $('#sdot').setAttribute('cy',y); $('#snum').textContent=Math.round(kmh(v)); }
 (function loop(){ shown+=(target-shown)*(sweeping?0.09:0.12); drawSpeed(shown); requestAnimationFrame(loop); })();
 
 /* marchas: câmbio automático de 6 marchas do RAV4 (P R N D S) */
@@ -656,7 +998,12 @@ setInterval(()=>{ t+=0.15;
   /* 7: brilho de fundo conforme o modo */
   $('#speedpanel').dataset.glow = lock4?'lock':'';
   renderAlerts(tmp);
-  $('#o-inst').textContent=(9+5*Math.cos(t/2)).toFixed(1).replace('.',',')+' km/l';
+  /* bússola: 4WD LOCK ligado + abaixo de 40 km/h + opção ativa em Ajustes */
+  const showC = lock4 && shown<40 && $('#compasstog').classList.contains('on');
+  $('#speedpanel').classList.toggle('compass',showC); $('#splbl').textContent=showC?'Bússola':'Velocidade';
+  if(showC) drawCompass();
+  const kml=9+5*Math.cos(t/2);
+  $('#o-inst').textContent=(S.cons==='kml'?kml:100/kml).toFixed(1).replace('.',',')+(S.cons==='kml'?' km/l':' l/100');
 },300);
 
 /* ---------- boas-vindas ao ligar o carro ---------- */
@@ -671,6 +1018,112 @@ function boot(){
     setTimeout(()=>{ sweeping=false; setGear('D'); toast('Pronto para rodar'); }, 2000);
   }, 2600);
 }
+/* ---------- telefone (dados de exemplo; no app real vêm do Bluetooth da central) ---------- */
+const CONTACTS=[["Maria Silva","(11) 98765-4321",1],["João Pereira","(11) 97654-3210",1],["Casa","(11) 3456-7890",1],["Oficina Toyota","(11) 3222-1100",0],["Ana Costa","(21) 99876-5432",0],["Carlos Lima","(31) 98888-7777",0],["Pedro Souza","(11) 96543-2109",0]];
+const RECENTS=[[0,"recebida","Hoje 14:12"],[3,"perdida","Hoje 11:40"],[1,"feita","Ontem 18:05"],[2,"feita","Ontem 08:30"],[4,"recebida","Seg 19:22"]];
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+let dnum='', tab='rec', callT=null, callS=0, muted=false;
+$('#keys').innerHTML=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']]
+  .map(([d,l])=>`<div class="key tap" data-key="${d}">${d}<small>${l}</small></div>`).join('');
+function renderPhone(){
+  $('#dnum').textContent=dnum||' ';
+  let rows;
+  if(tab==='rec') rows=RECENTS.map(([i,t,w])=>[CONTACTS[i],`<small class="${t==='perdida'?'miss':''}">${t==='perdida'?'↙ Perdida':t==='recebida'?'↙ Recebida':'↗ Feita'} · ${w}</small>`]);
+  else rows=CONTACTS.filter(c=>tab==='ctt'||c[2]).sort((a,b)=>tab==='ctt'?a[0].localeCompare(b[0]):0).map(c=>[c,`<small>${c[1]}</small>`]);
+  $('#plist').innerHTML=rows.map(([c,sub])=>`<div class="pi"><div class="av">${ini(c[0])}</div><div class="nm"><b>${c[0]}</b>${sub}</div><div class="ca tap" data-call="${CONTACTS.indexOf(c)}"><svg><use href="#i-phone"/></svg></div></div>`).join('');
+}
+function openCall(c,ring){ $('#cav').textContent=ini(c[0]); $('#cname').textContent=c[0];
+  $('#call').classList.add('on'); $('#call').classList.toggle('ring',ring);
+  $('#cring').hidden=!ring; $('#cin').hidden=ring; $('#cstate').textContent=ring?'Chamada recebida · '+c[1]:'Chamando… · '+c[1];
+  if(!ring) setTimeout(()=>{ if($('#call').classList.contains('on')) startCall(); },1800); }
+function startCall(){ $('#call').classList.remove('ring'); $('#cring').hidden=true; $('#cin').hidden=false; callS=0; clearInterval(callT);
+  if(playing) act('play');
+  callT=setInterval(()=>{ callS++; $('#cstate').textContent='Em chamada · '+fmt(callS); },1000); $('#cstate').textContent='Em chamada · 0:00'; }
+function endCall(){ clearInterval(callT); $('#call').classList.remove('on','ring'); muted=false; $('[data-act="mute"]').classList.remove('on'); }
+function incoming(c){ openCall(c,true); }
+function phoneAct(a){
+  if(a==='dial'){ if(!dnum){ dnum=RECENTS[0]?CONTACTS[RECENTS[0][0]][1]:''; renderPhone(); return true; }
+    const c=CONTACTS.find(x=>x[1].replace(/\D/g,'')===dnum.replace(/\D/g,''))||[dnum,dnum]; openCall(c,false); return true; }
+  if(a==='del'){ dnum=dnum.slice(0,-1); renderPhone(); return true; }
+  if(a==='answer'){ startCall(); return true; }
+  if(a==='decline'||a==='hangup'){ endCall(); toast(a==='decline'?'Chamada recusada':'Chamada encerrada'); return true; }
+  if(a==='mute'){ muted=!muted; $('[data-act="mute"]').classList.toggle('on',muted); $('#mutelbl').textContent=muted?'Mudo ligado':'Mudo'; return true; }
+  if(a==='handset'){ endCall(); toast('Chamada transferida para o celular'); return true; }
+  return false;
+}
+document.addEventListener('click',e=>{
+  const k=e.target.closest('[data-key]'); if(k&&dnum.length<16){ dnum+=k.dataset.key; renderPhone(); }
+  const c=e.target.closest('[data-call]'); if(c) openCall(CONTACTS[+c.dataset.call],false);
+  const tb=e.target.closest('[data-tab]'); if(tb){ tab=tb.dataset.tab; $$('#phtabs .pill').forEach(p=>p.classList.toggle('sel',p===tb)); renderPhone(); }
+});
+renderPhone();
+
+/* ---------- som: equalizador e balanço/fader (no app real vão para o serviço de áudio da central) ---------- */
+const BANDS=['60','150','400','1k','2.5k','10k'];
+const PRESETS={Plano:[0,0,0,0,0,0],Rock:[5,3,-1,-1,3,5],Pop:[-1,2,4,4,1,-1],Jazz:[3,2,-1,1,3,4],Vocal:[-2,-1,3,5,3,0],Graves:[7,5,2,0,0,0]};
+let eq=[...PRESETS.Plano];
+$('#presets').innerHTML=Object.keys(PRESETS).map(p=>`<span class="pill tap${p==='Plano'?' sel':''}" data-preset="${p}">${p}</span>`).join('')+'<span class="pill" id="pcustom" style="display:none">Personalizado</span>';
+$('#bands').innerHTML=BANDS.map((b,i)=>`<div class="band"><b id="bv${i}">0</b><div class="track" data-band="${i}"><i class="fill"></i><i class="knob"></i></div><small>${b} Hz</small></div>`).join('');
+function renderEq(){ eq.forEach((v,i)=>{ const tr=$$('.track')[i], h=tr.clientHeight||200, y=(1-(v+10)/20)*(h-18);
+  tr.querySelector('.knob').style.top=y+'px'; const mid=(h-18)/2+9, ky=y+9;
+  const f=tr.querySelector('.fill'); f.style.top=Math.min(mid,ky)+'px'; f.style.height=Math.abs(ky-mid)+'px';
+  $('#bv'+i).textContent=(v>0?'+':'')+v; }); }
+function setPreset(p){ eq=[...PRESETS[p]]; $$('[data-preset]').forEach(x=>x.classList.toggle('sel',x.dataset.preset===p)); $('#pcustom').style.display='none'; $('#eqsum').textContent=p+' ›'; renderEq(); }
+let dragBand=null;
+function bandFromY(tr,y){ const r=tr.getBoundingClientRect(); const f=1-Math.min(1,Math.max(0,(y-r.top)/r.height)); return Math.round(f*20-10); }
+document.addEventListener('pointerdown',e=>{ const tr=e.target.closest('.track'); if(tr){ dragBand=tr; moveBand(e); }
+  const bp=e.target.closest('#balpad'); if(bp){ dragBal=true; moveBal(e); } });
+addEventListener('pointermove',e=>{ if(dragBand) moveBand(e); if(dragBal) moveBal(e); });
+addEventListener('pointerup',()=>{ dragBand=null; dragBal=false; });
+function moveBand(e){ const i=+dragBand.dataset.band; eq[i]=bandFromY(dragBand,e.clientY);
+  $$('[data-preset]').forEach(x=>x.classList.remove('sel')); $('#pcustom').style.display=''; $('#pcustom').classList.add('sel'); $('#eqsum').textContent='Personalizado ›'; renderEq(); }
+document.addEventListener('click',e=>{ const p=e.target.closest('[data-preset]'); if(p) setPreset(p.dataset.preset); });
+let dragBal=false, bal={x:0,y:0};
+function setBal(x,y){ bal={x,y}; const d=$('#baldot'); d.style.left=(50+x*40)+'%'; d.style.top=(50+y*40)+'%';
+  const lr=Math.round(x*10), fb=Math.round(y*10);
+  $('#balval').textContent=(lr===0&&fb===0)?'Centro':[lr?(lr<0?'Esq ':'Dir ')+Math.abs(lr):'', fb?(fb<0?'Frente ':'Trás ')+Math.abs(fb):''].filter(Boolean).join(' · '); }
+function moveBal(e){ const r=$('#balpad').getBoundingClientRect();
+  const x=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)/.4)), y=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)/.4)); setBal(Math.round(x*10)/10,Math.round(y*10)/10); }
+const _go=go; go=function(p){ _go(p); if(p==='som') requestAnimationFrame(renderEq); };
+
+/* ---------- bússola (no app real: sensor/GPS da central) ---------- */
+let heading=42, hdgT=0;
+(function buildCompass(){
+  const cx=200, cy=168, r=142; let g='';
+  for(let a=0;a<360;a+=5){ const maj=a%30===0, rad=(a-90)*Math.PI/180, r1=r-6, r2=r-(maj?22:13);
+    g+=`<line x1="${cx+r1*Math.cos(rad)}" y1="${cy+r1*Math.sin(rad)}" x2="${cx+r2*Math.cos(rad)}" y2="${cy+r2*Math.sin(rad)}" stroke="${a===0?'var(--c-lock)':'var(--muted)'}" stroke-width="${maj?2:1}" opacity="${maj?1:.55}"/>`; }
+  const L={0:'N',45:'NE',90:'L',135:'SE',180:'S',225:'SO',270:'O',315:'NO'};
+  for(const a in L){ const rad=(a-90)*Math.PI/180, rr=r-42, big=a%90===0;
+    g+=`<text x="${cx+rr*Math.cos(rad)}" y="${cy+rr*Math.sin(rad)+7}" text-anchor="middle" class="${a==='0'?'cc cn':big?'cc':'ct'}" transform="rotate(${a} ${cx+rr*Math.cos(rad)} ${cy+rr*Math.sin(rad)})">${L[a]}</text>`; }
+  $('#compass').innerHTML=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--line)" stroke-width="2"/>
+    <g class="rose" id="rose" style="transform-origin:${cx}px ${cy}px">${g}</g>
+    <path d="M${cx} ${cy-r+4} l-10 -20 h20z" fill="var(--c-lock)"/>
+    <text id="chdg" class="hdg" x="${cx}" y="${cy+18}" text-anchor="middle">42°</text>
+    <text id="ccard" class="card8" x="${cx}" y="${cy+52}" text-anchor="middle">NE</text>
+    <text id="cspd" class="ct" x="${cx}" y="${cy+80}" text-anchor="middle" style="font-size:15px">18 km/h</text>`;
+})();
+function drawCompass(){ hdgT+=0.05; heading=(heading+Math.sin(hdgT)*2.2+360)%360;
+  const h=Math.round(heading), dirs=['N','NE','L','SE','S','SO','O','NO'];
+  $('#rose').style.transform=`rotate(${-heading}deg)`;
+  $('#chdg').textContent=h+'°'; $('#ccard').textContent=dirs[Math.round(h/45)%8]; $('#cspd').textContent=Math.round(kmh(shown))+' '+U(); }
+
+/* ---------- Ajustes: seções, segmentos, brilho, unidades ---------- */
+document.addEventListener('click',e=>{
+  const sn=e.target.closest('.sn'); if(sn){ $$('.sn').forEach(x=>x.classList.toggle('on',x===sn)); $$('.sec').forEach(x=>x.classList.toggle('on',x.dataset.sec===sn.dataset.sec)); }
+  const sg=e.target.closest('.seg i'); if(sg){ const seg=sg.parentElement; seg.querySelectorAll('i').forEach(x=>x.classList.toggle('on',x===sg)); S[seg.dataset.seg]=sg.dataset.v; applyPrefs(); }
+});
+function applyPrefs(){
+  tick();
+  $('#sunit').textContent=S.dist==='mi'?'MPH':'KM/H';
+  $('#exttemp').textContent=S.temp==='f'?'81°F':'27°C';
+}
+function applyBright(){ const d=+$('#brday').value, n=+$('#brnight').value, v=headlights?n:d;
+  $('#brdayv').textContent=d+'%'; $('#brnightv').textContent=n+'%';
+  screen.style.filter=v<100?`brightness(${(0.35+0.65*v/100).toFixed(2)})`:''; }
+['#brday','#brnight'].forEach(s=>$(s).addEventListener('input',applyBright));
+$('#volstart').addEventListener('input',e=>$('#volstartv').textContent=e.target.value);
+addEventListener('keydown',e=>{ if(e.key.toLowerCase()==='l') setTimeout(applyBright,0); });applyBright();
+
 boot();
 </script>
 </body>
