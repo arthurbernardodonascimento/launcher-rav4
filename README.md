@@ -15,7 +15,7 @@ Launcher Android sob medida para a central multimídia (1024x600) de um Toyota R
 
 ```
 Carro (CAN) ──► tomada OBD2 ──► divisor ──┬──► módulo CAN atual ──► central (volante, ré, Android Auto/CarPlay)
-                                          └──► ESP8266 + MCP2515 (só le) ──USB──► launcher
+                                          └──► ESP8266 + MCP2515 (só lê) ──USB──► launcher
 ```
 
 - O módulo CAN original continua cuidando do volante e da câmera de ré.
