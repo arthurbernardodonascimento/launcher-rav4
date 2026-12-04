@@ -21,7 +21,47 @@ Carro (CAN) ──► tomada OBD2 ──► divisor ──┬──► módulo C
 - O módulo CAN original continua cuidando do volante e da câmera de ré.
 - O ESP8266 fica em **modo somente leitura** (nunca transmite na rede do carro) e entrega ao launcher: velocidade, rotação, marcha, portas, faróis, 4WD LOCK, combustível, temperatura e códigos de falha.
 
-## Teclas do protótipo
+## Protótipo
+
+Protótipo interativo em HTML, CSS e JavaScript puro: um único arquivo, sem dependências. Ele reproduz a tela de 1024x600 da central e serve de referência visual e de comportamento para o app Android. Basta abrir `prototipo/index.html` no navegador; a tela se ajusta à janela.
+
+### Telas
+
+| Tela | O que mostra |
+|---|---|
+| **Início** | Velocímetro com indicador de marchas (P R N D S), selo 4WD LOCK, alertas e card de mídia. Com 4WD LOCK ligado e abaixo de 40 km/h, o velocímetro vira bússola. |
+| **Mapa** | Atalhos de destino; no app real, abre o Waze ou o Google Maps. |
+| **Mídia** | Player com as fontes Spotify, Bluetooth, Rádio FM, USB e YouTube Music. |
+| **Telefone** | Teclado, recentes, favoritos e contatos; telas de chamada recebida e em andamento. |
+| **Veículo** | RAV4 preta de lado e vista de cima, com portas que abrem. No 4WD LOCK, aparece terreno de terra, lama e poeira. |
+| **Apps** | Grade de aplicativos instalados. |
+| **Projeção** | Entrada para Android Auto e Apple CarPlay. |
+| **Câmera de ré** | Abre sozinha ao engatar a ré. |
+| **Ajustes** | Cinco seções: Tela, Som, Conexões, Veículo e Sobre (detalhes abaixo). |
+| **Som** | Equalizador de 6 bandas com predefinições e controle de balanço/fader, aberto pelos Ajustes. |
+
+### Ajustes
+
+- **Tela:** tema, tema diurno automático pelos faróis, brilho de dia e brilho noturno separados, formato de hora 24h/12h, modo foco.
+- **Som:** equalizador, volume ao ligar e opções de áudio.
+- **Conexões:** celular pareado, abertura automática do Android Auto/CarPlay, leitura de mensagens, app de navegação (Waze ou Maps) e alertas de radar.
+- **Veículo:** unidades (km/h ou mph, °C ou °F, km/l ou l/100 km), bússola no 4WD LOCK, botões do volante, câmera de ré e OBD2.
+- **Sobre:** versão do launcher, dados do carro e da tela, verificar atualizações e restaurar padrões.
+
+### Temas
+
+RAV4 (padrão, escuro com azul), Rubi, Safira, Diurno (claro) e Clássico 2013 (visual brilhante das centrais da época).
+
+### Versões
+
+| Versão | Arquivo | Principais mudanças |
+|---|---|---|
+| v1 | `versoes-anteriores/prototipo-v1.html` | Primeira versão de fábrica: menu lateral, tela inicial com mapa e mídia. |
+| v2 | `versoes-anteriores/prototipo-v2.html` | Visual mais moderno, adaptado a Android Auto/CarPlay e CAN. |
+| v3 | `versoes-anteriores/prototipo-v3.html` | Sem mapa na tela inicial, cores branco e prata, tela de veículo mais realista. |
+| v4 | `versoes-anteriores/prototipo-v4.html` (atual: `index.html`) | Telefone, Som, bússola no 4WD, tema Clássico 2013 e Ajustes completos. |
+
+### Teclas do protótipo
 
 As teclas simulam os sinais que, no carro, viriam da rede CAN.
 
@@ -50,9 +90,13 @@ O protótipo em HTML (`prototipo/`), incluindo todas as versões, foi feito com 
 
 Projeto de Arthur Bernardo, desenvolvido em parceria com o Claude (Anthropic).
 
-## Próximos passos
+## Etapas
 
-1. Identificar central (chip, Android) e modelo do módulo CAN.
-2. Montar ESP8266 + módulo CAN MCP2515 (o ESP8266 não tem controlador CAN próprio).
-3. Firmware de le para mapear as mensagens CAN do carro.
-4. Firmware final + app Android.
+| # | Etapa | Situação |
+|---|---|---|
+| 1 | Protótipo da interface em HTML | 🔄 Em andamento (v4) |
+| 2 | Identificar a central (chip, versão do Android) e o modelo do módulo CAN | ⏳ Pendente |
+| 3 | Montar o hardware: ESP8266 + módulo CAN MCP2515 (o ESP8266 não tem controlador CAN próprio) | ⏳ Pendente |
+| 4 | Firmware de leitura para mapear as mensagens CAN do carro | ⏳ Pendente |
+| 5 | App launcher em Kotlin + Jetpack Compose, a partir do protótipo | ⏳ Pendente |
+| 6 | Firmware final integrado ao app e testes no carro | ⏳ Pendente |
