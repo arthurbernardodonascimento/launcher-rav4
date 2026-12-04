@@ -19,7 +19,7 @@ Carro (CAN) ──► tomada OBD2 ──► divisor ──┬──► módulo C
 ```
 
 - O módulo CAN original continua cuidando do volante e da câmera de ré.
-- O ESP8266 fica em **modo somente escuta** (nunca transmite na rede do carro) e entrega ao launcher: velocidade, rotação, marcha, portas, faróis, 4WD LOCK, combustível, temperatura e códigos de falha.
+- O ESP8266 fica em **modo somente leitura** (nunca transmite na rede do carro) e entrega ao launcher: velocidade, rotação, marcha, portas, faróis, 4WD LOCK, combustível, temperatura e códigos de falha.
 
 ## Teclas do protótipo
 
