@@ -10,6 +10,7 @@ Launcher Android sob medida para a central multimídia (1024x600) de um Toyota R
 | `prototipo/versoes-anteriores/` | Versões antigas do protótipo, para comparação. |
 | `firmware-esp32/` | Firmware do ESP8266 que escuta a rede CAN (a fazer). A pasta manteve o nome antigo. |
 | `android/` | App launcher em Kotlin + Jetpack Compose (a fazer). |
+| `docs/dados-do-carro.md` | Formato das mensagens que o leitor CAN envia ao launcher. |
 
 ## Arquitetura
 
