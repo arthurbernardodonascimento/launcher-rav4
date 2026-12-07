@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placas do leitor CAN: NodeMCU com CH340 ou CP2102. Ao plugar, o Android oferece abrir o launcher. -->
+<resources>
+    <usb-device vendor-id="6790" />  <!-- 0x1A86 CH340 -->
+    <usb-device vendor-id="4292" />  <!-- 0x10C4 CP2102 -->
+</resources>

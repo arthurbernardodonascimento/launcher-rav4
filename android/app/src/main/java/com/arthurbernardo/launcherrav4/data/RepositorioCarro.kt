@@ -27,9 +27,17 @@ class RepositorioCarro(private val escopo: CoroutineScope) {
     private var leitura: Job? = null
     private var vigia: Job? = null
 
+    private val _fonte = MutableStateFlow<FonteDados?>(null)
+    val fonte: StateFlow<FonteDados?> = _fonte
+
     fun conectar(fonte: FonteDados) {
         leitura?.cancel()
         vigia?.cancel()
+        _fonte.value = fonte
+        _conexao.value = Conexao.SEM_DADOS
+        _estado.value = EstadoCarro()
+        _falhas.value = emptyList()
+        _info.value = InfoLeitor()
         leitura = escopo.launch {
             fonte.linhas().flowOn(Dispatchers.Default).collect { linha ->
                 val m = Protocolo.ler(linha) ?: return@collect
@@ -37,7 +45,11 @@ class RepositorioCarro(private val escopo: CoroutineScope) {
                 _conexao.value = fonte.tipo
                 when (m) {
                     is Mensagem.Ola -> _info.value = m.info
-                    is Mensagem.Estado -> _estado.value = m.aplicar(_estado.value)
+                    is Mensagem.Estado -> {
+                        val novo = m.aplicar(_estado.value)
+                        // Carro desligado: o leitor só manda ign:false; o resto deixa de valer.
+                        _estado.value = if (novo.ign == false) EstadoCarro(ign = false) else novo
+                    }
                     is Mensagem.Falhas -> _falhas.value = m.codigos
                 }
             }

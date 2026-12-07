@@ -33,6 +33,6 @@ data class Portas(
 }
 
 /** De onde vêm os dados, para mostrar na barra de status. */
-enum class Conexao { SEM_DADOS, SIMULADOR, LEITOR }
+enum class Conexao { SEM_DADOS, SIMULADOR, USB, WIFI }
 
 data class InfoLeitor(val versao: Int? = null, val firmware: String? = null)

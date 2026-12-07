@@ -29,6 +29,7 @@ data class ControlesSimulador(
  */
 class Simulador : FonteDados {
     override val tipo = Conexao.SIMULADOR
+    override val situacao = situacaoFixa("Gerando dados de teste")
 
     private val _controles = MutableStateFlow(ControlesSimulador())
     val controles: StateFlow<ControlesSimulador> = _controles

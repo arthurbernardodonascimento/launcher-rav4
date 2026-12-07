@@ -26,7 +26,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.arthurbernardo.launcherrav4.data.RepositorioCarro
+import com.arthurbernardo.launcherrav4.data.FonteDados
+import com.arthurbernardo.launcherrav4.data.FonteUsb
+import com.arthurbernardo.launcherrav4.data.FonteWifi
 import com.arthurbernardo.launcherrav4.data.Simulador
+import com.arthurbernardo.launcherrav4.data.TipoFonte
 import com.arthurbernardo.launcherrav4.sistema.AppInstalado
 import com.arthurbernardo.launcherrav4.sistema.AppsCentral
 import com.arthurbernardo.launcherrav4.sistema.Sistema
@@ -44,13 +48,35 @@ import com.arthurbernardo.launcherrav4.ui.TelaInicio
 import com.arthurbernardo.launcherrav4.ui.TemaRav4
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
 
     val simulador = Simulador()
-    val carro = RepositorioCarro(viewModelScope).apply { conectar(simulador) }
+    private val usb by lazy { FonteUsb(app) }
+    private val wifi by lazy { FonteWifi() }
+    val carro = RepositorioCarro(viewModelScope)
+
+    val tipoFonte = MutableStateFlow(
+        runCatching { TipoFonte.valueOf(prefs.getString("fonte", "")!!) }.getOrDefault(TipoFonte.USB),
+    )
+
+    init { carro.conectar(fonte(tipoFonte.value)) }
+
+    private fun fonte(t: TipoFonte): FonteDados = when (t) {
+        TipoFonte.USB -> usb
+        TipoFonte.WIFI -> wifi
+        TipoFonte.SIMULADOR -> simulador
+    }
+
+    fun mudarFonte(t: TipoFonte) {
+        if (t == tipoFonte.value) return
+        tipoFonte.value = t
+        prefs.edit().putString("fonte", t.name).apply()
+        carro.conectar(fonte(t))
+    }
 
     val pagina = MutableStateFlow(Pagina.INICIO)
     val tema = MutableStateFlow(Tema.valueOf(prefs.getString("tema", Tema.CLARO.name) ?: Tema.CLARO.name))
@@ -110,6 +136,9 @@ private fun Launcher(vm: LauncherViewModel) {
     val sim by vm.simulador.controles.collectAsStateWithLifecycle()
     val info by vm.carro.info.collectAsStateWithLifecycle()
     val falhas by vm.carro.falhas.collectAsStateWithLifecycle()
+    val tipoFonte by vm.tipoFonte.collectAsStateWithLifecycle()
+    val fonteAtual by vm.carro.fonte.collectAsStateWithLifecycle()
+    val situacao by (fonteAtual?.situacao ?: flowOf("")).collectAsStateWithLifecycle("")
 
     LaunchedEffect(pagina) { if (pagina == Pagina.APPS) vm.recarregarApps() }
 
@@ -132,13 +161,14 @@ private fun Launcher(vm: LauncherViewModel) {
                 item.acao?.invoke()
             }
             Column(Modifier.weight(1f)) {
-                BarraStatus(conexao)
+                BarraStatus(conexao, estado.ign)
                 Crossfade(pagina, Modifier.weight(1f), animationSpec = tween(250), label = "pagina") { p ->
                     when (p) {
                         Pagina.INICIO -> TelaInicio(estado, modoFoco)
                         Pagina.APPS -> TelaApps(apps)
                         Pagina.AJUSTES -> TelaAjustes(
                             tema, vm::mudarTema, modoFoco, vm::mudarModoFoco,
+                            tipoFonte, vm::mudarFonte, situacao,
                             sim, vm.simulador::alterar, info, falhas,
                         )
                     }

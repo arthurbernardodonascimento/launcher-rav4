@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.arthurbernardo.launcherrav4.BuildConfig
 import com.arthurbernardo.launcherrav4.data.ControlesSimulador
 import com.arthurbernardo.launcherrav4.data.InfoLeitor
+import com.arthurbernardo.launcherrav4.data.TipoFonte
 import com.arthurbernardo.launcherrav4.sistema.AppsCentral
 import com.arthurbernardo.launcherrav4.sistema.Sistema
 
@@ -37,6 +38,7 @@ import com.arthurbernardo.launcherrav4.sistema.Sistema
 fun TelaAjustes(
     tema: Tema, mudarTema: (Tema) -> Unit,
     modoFoco: Boolean, mudarModoFoco: (Boolean) -> Unit,
+    tipoFonte: TipoFonte, mudarFonte: (TipoFonte) -> Unit, situacao: String,
     sim: ControlesSimulador, mudarSim: ((ControlesSimulador) -> ControlesSimulador) -> Unit,
     info: InfoLeitor, falhas: List<String>,
 ) {
@@ -46,6 +48,12 @@ fun TelaAjustes(
         Cartao(Modifier.weight(1f).fillMaxHeight()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("DADOS DO CARRO", style = estiloRotulo())
+                Linha("Fonte") {
+                    TipoFonte.entries.forEach { Pilula(it.nome, it == tipoFonte) { mudarFonte(it) } }
+                }
+                Linha("Situação") { Valor(situacao) }
+                Spacer(Modifier.height(6.dp))
                 Text("TELA", style = estiloRotulo())
                 Linha("Tema") {
                     Tema.entries.forEach { Pilula(it.nome, it == tema) { mudarTema(it) } }
@@ -66,7 +74,8 @@ fun TelaAjustes(
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("SIMULADOR DO CARRO", style = estiloRotulo())
-                Text("Enquanto o leitor CAN não existe, o launcher usa estes dados de teste.",
+                Text(if (tipoFonte == TipoFonte.SIMULADOR) "Dados de teste no mesmo formato do leitor CAN."
+                    else "Só vale com a fonte Simulador (em Dados do carro).",
                     style = TextStyle(color = LocalCores.current.apagado, fontSize = 15.sp))
                 Linha("Câmbio") {
                     "PRNDS".forEach { k -> Pilula(k.toString(), sim.cambio == k) { mudarSim { it.copy(cambio = k) } } }

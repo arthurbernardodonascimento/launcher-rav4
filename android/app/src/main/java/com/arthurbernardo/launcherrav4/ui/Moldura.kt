@@ -83,7 +83,7 @@ private fun BotaoMenu(item: ItemMenu, ativo: Boolean, ir: (ItemMenu) -> Unit) {
 }
 
 @Composable
-fun BarraStatus(conexao: Conexao) {
+fun BarraStatus(conexao: Conexao, ign: Boolean?) {
     val c = LocalCores.current
     var agora by remember { mutableStateOf(Date()) }
     LaunchedEffect(Unit) { while (true) { agora = Date(); delay(1000) } }
@@ -99,7 +99,10 @@ fun BarraStatus(conexao: Conexao) {
             style = TextStyle(color = c.apagado, fontSize = 17.sp))
         Spacer(Modifier.weight(1f))
         val (txt, cor) = when (conexao) {
-            Conexao.LEITOR -> "Leitor CAN" to c.ok
+            Conexao.USB, Conexao.WIFI -> {
+                val via = if (conexao == Conexao.USB) "Leitor USB" else "Leitor Wi-Fi"
+                if (ign == false) "$via · carro desligado" to c.aviso else via to c.ok
+            }
             Conexao.SIMULADOR -> "Simulador" to c.destaque
             Conexao.SEM_DADOS -> "Sem dados do carro" to c.perigo
         }

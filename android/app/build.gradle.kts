@@ -45,6 +45,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("com.github.mik3y:usb-serial-for-android:3.9.0") // CH340 / CP2102 da NodeMCU
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")             // WebSocket do leitor por Wi-Fi
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.compose.ui:ui-tooling-preview")
 }
