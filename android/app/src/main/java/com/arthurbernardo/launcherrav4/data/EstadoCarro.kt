@@ -13,6 +13,7 @@ data class EstadoCarro(
     val lock4: Boolean? = null,
     val farol: String? = null,       // off, lanterna, baixo, alto
     val portas: Portas? = null,
+    val capo: Boolean? = null,       // capô aberto (quadro 639, fora de "portas")
     val freio: Boolean? = null,
     val freioMao: Boolean? = null,
     val comb: Float? = null,         // % do tanque

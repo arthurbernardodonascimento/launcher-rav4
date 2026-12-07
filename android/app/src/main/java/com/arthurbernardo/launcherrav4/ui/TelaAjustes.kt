@@ -104,6 +104,7 @@ fun TelaAjustes(
                 Linha("4WD LOCK") { Chave(sim.lock4) { mudarSim { it.copy(lock4 = !it.lock4) } } }
                 Linha("Estrada (100 km/h)") { Chave(sim.estrada) { mudarSim { it.copy(estrada = !it.estrada) } } }
                 Linha("Porta do motorista aberta") { Chave(sim.portaAberta) { mudarSim { it.copy(portaAberta = !it.portaAberta) } } }
+                Linha("Capô aberto") { Chave(sim.capo) { mudarSim { it.copy(capo = !it.capo) } } }
                 Linha("Faróis ligados") { Chave(sim.farol) { mudarSim { it.copy(farol = !it.farol) } } }
                 Linha("Combustível na reserva") { Chave(sim.reserva) { mudarSim { it.copy(reserva = !it.reserva) } } }
                 Linha("Motor quente") { Chave(sim.motorQuente) { mudarSim { it.copy(motorQuente = !it.motorQuente) } } }

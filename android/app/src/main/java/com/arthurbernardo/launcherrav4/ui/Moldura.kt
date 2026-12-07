@@ -149,11 +149,20 @@ fun BarraInferior(e: EstadoCarro) {
                 Text(if (ligado) "ligado" else "desligado", style = TextStyle(color = c.apagado, fontSize = 16.sp))
             }
         }
-        e.portas?.abertas?.let { abertas ->
-            Chip(Icones.porta, cor = if (abertas > 0) c.perigo else null) {
+        if (e.portas != null || e.capo != null) {
+            val abertas = e.portas?.abertas ?: 0
+            val capo = e.capo == true
+            val alerta = abertas > 0 || capo
+            Chip(if (capo && abertas == 0) Icones.capo else Icones.porta, cor = if (alerta) c.perigo else null) {
                 Text(
-                    when (abertas) { 0 -> "Portas fechadas"; 1 -> "Porta aberta"; else -> "$abertas portas abertas" },
-                    style = TextStyle(color = if (abertas > 0) c.perigo else c.texto, fontSize = 17.sp),
+                    when {
+                        capo && abertas > 0 -> "Capô e ${if (abertas == 1) "1 porta" else "$abertas portas"} abertos"
+                        capo -> "Capô aberto"
+                        abertas == 0 -> "Portas fechadas"
+                        abertas == 1 -> "Porta aberta"
+                        else -> "$abertas portas abertas"
+                    },
+                    style = TextStyle(color = if (alerta) c.perigo else c.texto, fontSize = 17.sp),
                 )
             }
         }

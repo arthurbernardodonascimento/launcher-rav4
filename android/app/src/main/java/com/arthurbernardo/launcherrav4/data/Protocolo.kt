@@ -40,6 +40,8 @@ object Protocolo {
                 te = it.optBoolean("te"), td = it.optBoolean("td"), mala = it.optBoolean("mala"),
             )
         } ?: a.portas,
+        // Aceita "capo" solto (formato v1) e também dentro de "portas", por garantia.
+        capo = o.boolOu("capo") ?: o.optJSONObject("portas")?.let { p -> if (p.opt("capo") is Boolean) p.getBoolean("capo") else null } ?: a.capo,
         freio = o.boolOu("freio") ?: a.freio,
         freioMao = o.boolOu("freio_mao") ?: a.freioMao,
         comb = o.numOu("comb") ?: a.comb,

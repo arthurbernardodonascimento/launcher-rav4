@@ -141,6 +141,7 @@ private fun Alertas(e: EstadoCarro) {
         val abertas = e.portas?.abertas ?: 0
         if (abertas == 1) add(Triple(TipoAlerta.PERIGO, Icones.porta, "Porta aberta"))
         if (abertas > 1) add(Triple(TipoAlerta.PERIGO, Icones.porta, "$abertas portas abertas"))
+        if (e.capo == true) add(Triple(TipoAlerta.PERIGO, Icones.capo, "Capô aberto"))
         if (e.lock4 == true && (e.vel ?: 0f) >= 32) add(Triple(TipoAlerta.LOCK, Icones.lock4, "4WD LOCK solta acima de 40 km/h"))
         e.tempMotor?.let { if (it > 105) add(Triple(TipoAlerta.PERIGO, Icones.temp, "Motor quente ${it.roundToInt()}°C")) }
         e.comb?.let { if (it < 12) add(Triple(TipoAlerta.AVISO, Icones.combustivel, "Reserva · ${it.roundToInt()}%")) }

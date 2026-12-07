@@ -17,6 +17,7 @@ data class ControlesSimulador(
     val lock4: Boolean = false,
     val estrada: Boolean = false,
     val portaAberta: Boolean = false,
+    val capo: Boolean = false,
     val farol: Boolean = false,
     val reserva: Boolean = false,
     val motorQuente: Boolean = false,
@@ -85,6 +86,7 @@ class Simulador : FonteDados {
                 .put("farol", if (c.farol) "baixo" else "off")
                 .put("portas", JSONObject().put("mot", c.portaAberta).put("pas", false)
                     .put("te", false).put("td", false).put("mala", false))
+                .put("capo", c.capo)
                 .put("freio", false)
                 .put("freio_mao", c.cambio == 'P')
                 .put("comb", if (c.reserva) 9 else 62)

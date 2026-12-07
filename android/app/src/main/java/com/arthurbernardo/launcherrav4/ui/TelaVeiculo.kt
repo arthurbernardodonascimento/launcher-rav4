@@ -85,7 +85,7 @@ fun TelaVeiculo(e: EstadoCarro, falhas: List<String>) {
                 }
             }
         }
-        CartaoPortas(e.portas, Modifier.width(250.dp).fillMaxHeight())
+        CartaoPortas(e.portas, e.capo, Modifier.width(250.dp).fillMaxHeight())
     }
 }
 
@@ -129,7 +129,7 @@ private fun CartaoPerfil(e: EstadoCarro, modifier: Modifier) {
                     Text("4WD LOCK", style = TextStyle(color = Color(0xFF1A1200), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp))
                 }
             }
-            CarroPerfil(e.portas, terra, Modifier.weight(1f).fillMaxWidth())
+            CarroPerfil(e.portas, e.capo == true, terra, Modifier.weight(1f).fillMaxWidth())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Resumo("Autonomia", null, Modifier.weight(1f))
                 Resumo("Combustível", e.comb?.let { "${it.roundToInt()}%" }, Modifier.weight(1f))
@@ -203,10 +203,12 @@ private val perfilGrade by lazy { caminho("M48 142 L76 138 L80 154 L52 157Z") }
 private val perfilLanterna by lazy { caminho("M562 90 L570 94 L576 124 L566 122Z") }
 private val portaDianteira by lazy { caminho("M238 97 L360 95 L362 157 L210 159 L212 129Z") }
 private val portaTraseira by lazy { caminho("M366 95 L486 89 L492 116 Q470 122 462 148 L462 157 L364 158Z") }
+private val perfilCapo by lazy { caminho("M60 116 L104 104 Q160 96 214 92 L238 96 L226 110 Q160 112 104 118 L68 128Z") }
 private val portaMalas by lazy { caminho("M534 61 L566 93 L574 126 L556 126 L548 84Z") }
 
 @Composable
-private fun CarroPerfil(portas: Portas?, terra: Float, modifier: Modifier) {
+private fun CarroPerfil(portas: Portas?, capoAberto: Boolean, terra: Float, modifier: Modifier) {
+    val capo by animateFloatAsState(if (capoAberto) 1f else 0f, tween(300), label = "pcapo")
     val c = LocalCores.current
     val mot by animateFloatAsState(if (portas?.mot == true) 1f else 0f, tween(300), label = "pmot")
     val te by animateFloatAsState(if (portas?.te == true) 1f else 0f, tween(300), label = "pte")
@@ -255,6 +257,7 @@ private fun CarroPerfil(portas: Portas?, terra: Float, modifier: Modifier) {
                         if (mot > 0f) drawPath(portaDianteira, c.perigo, alpha = .55f * mot)
                         if (te > 0f) drawPath(portaTraseira, c.perigo, alpha = .55f * te)
                         if (mala > 0f) drawPath(portaMalas, c.perigo, alpha = .55f * mala)
+                        if (capo > 0f) drawPath(perfilCapo, c.perigo, alpha = .55f * capo)
                     }
                 }
                 if (terra > 0f) drawLine(c.lock.copy(alpha = terra), Offset(150f, 200f), Offset(470f, 200f), 3f,
@@ -305,21 +308,22 @@ private val parabrisa by lazy { caminho("M56 131 Q110 114 164 131 L156 177 Q110 
 private val vidroTras by lazy { caminho("M64 323 Q110 331 156 323 L152 364 Q110 372 68 364Z") }
 private val lanternas by lazy { caminho("M43 388 Q45 410 67 416 L65 404 Q51 400 47 384Z M177 388 Q175 410 153 416 L155 404 Q169 400 173 384Z") }
 private val retrovisores by lazy { caminho("M38 160 L20 164 Q15 172 22 179 L38 177Z M182 160 L200 164 Q205 172 198 179 L182 177Z") }
+private val tampaCapo by lazy { caminho("M72 22 Q110 14 148 22 Q174 30 176 72 L172 124 Q110 110 48 124 L44 72 Q46 30 72 22Z") }
 private val tampa by lazy { caminho("M72 372 Q110 380 148 372 L150 408 Q110 416 70 408Z") }
 
 @Composable
-private fun CartaoPortas(portas: Portas?, modifier: Modifier) {
+private fun CartaoPortas(portas: Portas?, capo: Boolean?, modifier: Modifier) {
     val c = LocalCores.current
     Cartao(modifier) {
         Column(Modifier.fillMaxSize().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("PORTAS", style = estiloRotulo()); Selo("CAN")
             }
-            CarroCima(portas, Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp))
-            val abertas = portas?.let {
+            CarroCima(portas, capo == true, Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp))
+            val abertas = if (portas == null && capo == null) null else (listOfNotNull("capô".takeIf { capo == true }) + (portas?.let {
                 listOfNotNull("dianteira esq.".takeIf { _ -> it.mot }, "dianteira dir.".takeIf { _ -> it.pas },
                     "traseira esq.".takeIf { _ -> it.te }, "traseira dir.".takeIf { _ -> it.td }, "porta-malas".takeIf { _ -> it.mala })
-            }
+            } ?: emptyList()))
             Text(
                 when { abertas == null -> "Sem informação das portas"; abertas.isEmpty() -> "Todas as portas fechadas"
                     else -> "Aberta: " + abertas.joinToString(", ") },
@@ -331,7 +335,8 @@ private fun CartaoPortas(portas: Portas?, modifier: Modifier) {
 }
 
 @Composable
-private fun CarroCima(portas: Portas?, modifier: Modifier) {
+private fun CarroCima(portas: Portas?, capoAberto: Boolean, modifier: Modifier) {
+    val capo by animateFloatAsState(if (capoAberto) 1f else 0f, tween(350), label = "capo")
     val c = LocalCores.current
     val mot by animateFloatAsState(if (portas?.mot == true) 1f else 0f, tween(350), label = "mot")
     val pas by animateFloatAsState(if (portas?.pas == true) 1f else 0f, tween(350), label = "pas")
@@ -353,6 +358,7 @@ private fun CarroCima(portas: Portas?, modifier: Modifier) {
                 }
                 drawPath(corpo, lataria)
                 drawPath(corpo, Color.White.copy(alpha = .14f), style = Stroke(1f))
+                if (capo > 0f) drawPath(tampaCapo, c.perigo, alpha = .6f * capo)
                 drawPath(farois, Color(0xFFE9F3FF).copy(alpha = .9f))
                 drawPath(parabrisa, vidro)
                 drawRoundRect(teto, Offset(62f, 177f), Size(96f, 146f), CornerRadius(12f))

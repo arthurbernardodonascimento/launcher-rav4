@@ -42,6 +42,7 @@ object Icones {
     val contatos = icone("contatos", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5")
     val relogio = icone("relogio", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m1 10.4 3.5 2.1-.8 1.3L11 13V7h2z")
     val estrela = icone("estrela", "m12 2 3 6.6 7 .7-5.3 4.8 1.6 7L12 17.5 5.7 21l1.6-7L2 9.3l7-.7z")
+    val capo = icone("capo", "M4 9 9.5 3.5 11 5 6.8 9.2H19l1 4v6a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6zm3 8a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3m10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3", furos = true)
     val inicio = icone("inicio", "M12 3 2 11h3v9h5v-6h4v6h5v-9h3z")
     val mapa = icone("mapa", "M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z")
     val musica = icone("musica", "M12 3v10.6A4 4 0 1 0 14 17V7h4V3z")
