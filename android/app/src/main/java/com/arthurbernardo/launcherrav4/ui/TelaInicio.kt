@@ -51,13 +51,19 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arthurbernardo.launcherrav4.sistema.Midia
+import com.arthurbernardo.launcherrav4.sistema.Bussola
+import androidx.compose.animation.Crossfade
+import androidx.compose.runtime.DisposableEffect
 import com.arthurbernardo.launcherrav4.sistema.MidiaAtual
 import com.arthurbernardo.launcherrav4.sistema.Sistema
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
+/** O que a tela inicial precisa da bússola. */
+class OpcoesBussola(val ligada: Boolean, val bussola: Bussola, val pedirPermissao: () -> Unit)
+
 @Composable
-fun TelaInicio(e: EstadoCarro, modoFoco: Boolean, midia: MidiaAtual) {
+fun TelaInicio(e: EstadoCarro, modoFoco: Boolean, midia: MidiaAtual, bussola: OpcoesBussola) {
     // Modo foco: acima de 80 km/h a mídia some e o velocímetro ocupa a tela (volta abaixo de 70).
     var foco by remember { mutableStateOf(false) }
     val vel = e.vel ?: 0f
@@ -65,7 +71,7 @@ fun TelaInicio(e: EstadoCarro, modoFoco: Boolean, midia: MidiaAtual) {
 
     Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 16.dp, bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        PainelVelocidade(e, Modifier.weight(1.45f).fillMaxHeight())
+        PainelVelocidade(e, bussola, Modifier.weight(1.45f).fillMaxHeight())
         AnimatedVisibility(!foco, Modifier.weight(1f).fillMaxHeight(),
             enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
             CartaoMidia(midia, Modifier.fillMaxSize())
@@ -74,7 +80,14 @@ fun TelaInicio(e: EstadoCarro, modoFoco: Boolean, midia: MidiaAtual) {
 }
 
 @Composable
-private fun PainelVelocidade(e: EstadoCarro, modifier: Modifier) {
+private fun PainelVelocidade(e: EstadoCarro, op: OpcoesBussola, modifier: Modifier) {
+    // Bússola no 4WD LOCK abaixo de 40 km/h, como no protótipo (no mato o que importa é a direção).
+    val mostrarBussola = op.ligada && e.lock4 == true && (e.vel ?: 0f) < 40f
+    val temPermissao = remember(mostrarBussola) { op.bussola.temPermissao() }
+    if (mostrarBussola) DisposableEffect(temPermissao) {
+        op.bussola.ligar(); onDispose { op.bussola.desligar() }
+    }
+    val direcao by op.bussola.direcao.collectAsStateWithLifecycle()
     val c = LocalCores.current
     val lock = e.lock4 == true
     val brilho by animateColorAsState(if (lock) c.lock.copy(alpha = .22f) else Color.Transparent, tween(800), label = "brilho")
@@ -88,12 +101,20 @@ private fun PainelVelocidade(e: EstadoCarro, modifier: Modifier) {
         Column(Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("VELOCIDADE", style = estiloRotulo())
+                Text(if (mostrarBussola) "BÚSSOLA" else "VELOCIDADE", style = estiloRotulo())
                 Spacer(Modifier.weight(1f))
                 if (lock) SeloLock()
             }
             Alertas(e)
-            Velocimetro(e.vel, lock, Modifier.weight(1f).fillMaxWidth())
+            Crossfade(mostrarBussola, Modifier.weight(1f).fillMaxWidth(), animationSpec = tween(500), label = "bussola") { b ->
+                if (!b) Velocimetro(e.vel, lock, Modifier.fillMaxSize())
+                else if (!temPermissao) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("Permitir GPS para a bússola", Modifier.clip(CircleShape).background(c.lock)
+                        .toque(op.pedirPermissao).padding(horizontal = 20.dp, vertical = 12.dp),
+                        style = TextStyle(color = Color(0xFF1A1200), fontSize = 18.sp, fontWeight = FontWeight.Bold))
+                }
+                else BussolaTela(direcao, e.vel, Modifier.fillMaxSize())
+            }
             Marchas(e.cambio, e.marcha)
         }
     }
@@ -159,8 +180,9 @@ private fun Marchas(cambio: Char?, marcha: Int?) {
         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         "PRNDS".forEach { k ->
             val ativo = k == cambio
-            val fundo by animateColorAsState(when { ativo && k == 'R' -> c.perigo; ativo -> c.texto; else -> Color.Transparent }, label = "m")
-            val frente = when { ativo && k == 'R' -> Color.White; ativo -> c.fundo; else -> c.apagado }
+            val fundo = when { ativo && k == 'R' -> androidx.compose.ui.graphics.SolidColor(c.perigo); ativo -> c.selecionado
+                else -> androidx.compose.ui.graphics.SolidColor(Color.Transparent) }
+            val frente = when { ativo && k == 'R' -> Color.White; ativo -> c.textoSelecionado; else -> c.apagado }
             Row(Modifier.widthIn(min = 56.dp).height(48.dp).clip(RoundedCornerShape(12.dp)).background(fundo)
                 .padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {

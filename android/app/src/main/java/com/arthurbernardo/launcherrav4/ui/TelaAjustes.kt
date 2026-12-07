@@ -43,6 +43,8 @@ fun TelaAjustes(
     info: InfoLeitor, falhas: List<String>,
     musicaPermitida: Boolean, permitirMusica: () -> Unit,
     brilhoNoite: Int, mudarBrilhoNoite: (Int) -> Unit,
+    bussola: Boolean, mudarBussola: (Boolean) -> Unit,
+    abrirSom: () -> Unit,
 ) {
     val ctx = LocalContext.current
     // Relê ao abrir a tela: pode ter mudado nos ajustes do Android.
@@ -60,14 +62,19 @@ fun TelaAjustes(
                 Spacer(Modifier.height(6.dp))
                 Text("TELA", style = estiloRotulo())
                 Linha("Tema") {
-                    Tema.entries.forEach { Pilula(it.nome, it == tema) { mudarTema(it) } }
+                    listOf(Tema.AUTO, Tema.CLARO, Tema.ESCURO).forEach { Pilula(it.nome, it == tema) { mudarTema(it) } }
+                }
+                Linha("Cores especiais") {
+                    listOf(Tema.RUBI, Tema.SAFIRA, Tema.CLASSICO).forEach { Pilula(it.nome, it == tema) { mudarTema(it) } }
                 }
                 Linha("Brilho com faróis acesos") {
                     listOf(30, 50, 70, 100).forEach { v -> Pilula("$v%", v == brilhoNoite) { mudarBrilhoNoite(v) } }
                 }
+                Linha("Bússola no 4WD LOCK (abaixo de 40 km/h)") { Chave(bussola) { mudarBussola(!bussola) } }
                 Linha("Modo foco acima de 80 km/h") { Chave(modoFoco) { mudarModoFoco(!modoFoco) } }
                 Spacer(Modifier.height(6.dp))
                 Text("SISTEMA", style = estiloRotulo())
+                Linha("Som e equalizador") { Pilula("Abrir", false, abrirSom) }
                 Linha("Tela inicial padrão") {
                     Valor(if (padrao) "Launcher RAV4" else "outro launcher")
                     if (!padrao) Pilula("Escolher", false) { Sistema.ajustesTelaInicial(ctx) }
@@ -123,9 +130,9 @@ private fun Valor(txt: String) =
 @Composable
 private fun Pilula(txt: String, sel: Boolean, acao: () -> Unit) {
     val c = LocalCores.current
-    Text(txt, Modifier.clip(CircleShape).background(if (sel) c.texto else c.painel).toque(acao)
+    Text(txt, Modifier.clip(CircleShape).background(if (sel) c.selecionado else if (c.classico) c.botao else androidx.compose.ui.graphics.SolidColor(c.painel)).toque(acao)
         .padding(horizontal = 16.dp, vertical = 8.dp),
-        style = TextStyle(color = if (sel) c.fundo else c.texto, fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
+        style = TextStyle(color = if (sel) c.textoSelecionado else c.texto, fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
 }
 
 @Composable

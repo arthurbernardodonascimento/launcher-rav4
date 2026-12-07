@@ -18,7 +18,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
@@ -42,11 +44,19 @@ fun Modifier.toque(acao: () -> Unit): Modifier {
 @Composable
 fun Cartao(modifier: Modifier = Modifier, conteudo: @Composable BoxScope.() -> Unit) {
     val c = LocalCores.current
+    val forma = RoundedCornerShape(if (c.classico) 12.dp else RaioCartao)
     Box(
         modifier
-            .clip(RoundedCornerShape(RaioCartao))
-            .background(c.painel)
-            .border(1.dp, c.borda, RoundedCornerShape(RaioCartao)),
+            .clip(forma)
+            .then(if (c.classico) Modifier.background(Brush.verticalGradient(listOf(Color(0xD1282420), Color(0xE00A0908))))
+                  else Modifier.background(c.painel))
+            .border(1.dp, c.borda, forma)
+            .then(if (c.classico) Modifier.drawWithContent {
+                drawContent()
+                // reflexo de vidro na metade de cima, como nas centrais de 2013
+                drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = .10f), Color.White.copy(alpha = .02f)), 0f, size.height * .42f),
+                    size = androidx.compose.ui.geometry.Size(size.width, size.height * .42f))
+            } else Modifier),
         content = conteudo,
     )
 }
@@ -56,11 +66,11 @@ fun BotaoRedondo(icone: ImageVector, tamanho: Dp = 52.dp, cheio: Boolean = false
     val c = LocalCores.current
     Box(
         Modifier.size(tamanho).clip(CircleShape)
-            .background(if (cheio) c.texto else Color.Transparent)
+            .then(if (cheio) Modifier.background(c.selecionado) else Modifier)
             .toque(acao),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icone, null, Modifier.size(tamanho * .46f), tint = if (cheio) c.fundo else c.texto)
+        Icon(icone, null, Modifier.size(tamanho * .46f), tint = if (cheio) c.textoSelecionado else c.texto)
     }
 }
 

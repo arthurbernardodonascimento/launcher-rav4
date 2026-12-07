@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -41,7 +43,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 
-enum class Pagina { INICIO, VEICULO, APPS, AJUSTES }
+enum class Pagina { INICIO, TELEFONE, VEICULO, APPS, AJUSTES, SOM }
 
 /** Um item do menu lateral: abre uma página do launcher ou um app da central. */
 data class ItemMenu(val rotulo: String, val icone: ImageVector, val pagina: Pagina? = null, val acao: (() -> Unit)? = null)
@@ -50,11 +52,15 @@ data class ItemMenu(val rotulo: String, val icone: ImageVector, val pagina: Pagi
 fun MenuLateral(itens: List<ItemMenu>, rodape: ItemMenu, atual: Pagina, ir: (ItemMenu) -> Unit) {
     val c = LocalCores.current
     Column(
-        Modifier.width(96.dp).fillMaxHeight().background(c.fundo).padding(vertical = 12.dp),
+        Modifier.width(96.dp).fillMaxHeight()
+            .then(if (c.classico) Modifier.background(Brush.horizontalGradient(listOf(Color(0xD9000000), Color(0xB3140F0C))))
+                  else Modifier.background(c.fundo))
+            .padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        itens.forEach { BotaoMenu(it, it.pagina == atual, ir) }
+        // A tela Som é aberta por Ajustes, então Ajustes continua marcado nela.
+        itens.forEach { BotaoMenu(it, it.pagina == atual || (atual == Pagina.SOM && it.pagina == Pagina.AJUSTES), ir) }
         Spacer(Modifier.weight(1f))
         BotaoMenu(rodape, false, ir)
     }
@@ -70,11 +76,11 @@ private fun BotaoMenu(item: ItemMenu, ativo: Boolean, ir: (ItemMenu) -> Unit) {
         }
         Column(
             Modifier.width(76.dp).height(70.dp).clip(RoundedCornerShape(16.dp))
-                .background(if (ativo) c.painel2 else c.fundo).toque { ir(item) },
+                .background(if (ativo) c.botao else androidx.compose.ui.graphics.SolidColor(Color.Transparent)).toque { ir(item) },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(item.icone, null, Modifier.size(28.dp), tint = if (ativo) c.texto else c.apagado)
+            Icon(item.icone, null, Modifier.size(28.dp), tint = if (ativo && c.classico) c.destaque2 else if (ativo) c.texto else c.apagado)
             Spacer(Modifier.height(4.dp))
             Text(item.rotulo, style = TextStyle(color = if (ativo) c.texto else c.apagado,
                 fontSize = 12.sp, fontWeight = FontWeight.SemiBold))

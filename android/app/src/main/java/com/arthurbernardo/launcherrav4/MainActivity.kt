@@ -18,6 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +29,10 @@ import androidx.compose.runtime.setValue
 import android.app.Activity
 import android.view.WindowManager
 import com.arthurbernardo.launcherrav4.ui.BoasVindas
+import com.arthurbernardo.launcherrav4.ui.OpcoesBussola
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.key
 import com.arthurbernardo.launcherrav4.ui.TelaVeiculo
 import com.arthurbernardo.launcherrav4.ui.temaEfetivo
 import java.util.Calendar
@@ -45,6 +53,10 @@ import com.arthurbernardo.launcherrav4.data.TipoFonte
 import com.arthurbernardo.launcherrav4.sistema.AppInstalado
 import com.arthurbernardo.launcherrav4.sistema.AppsCentral
 import com.arthurbernardo.launcherrav4.sistema.MidiaAtual
+import com.arthurbernardo.launcherrav4.sistema.Bussola
+import com.arthurbernardo.launcherrav4.sistema.Som
+import com.arthurbernardo.launcherrav4.ui.TelaSom
+import com.arthurbernardo.launcherrav4.ui.TelaTelefone
 import com.arthurbernardo.launcherrav4.sistema.Sistema
 import com.arthurbernardo.launcherrav4.ui.BarraInferior
 import com.arthurbernardo.launcherrav4.ui.BarraStatus
@@ -116,6 +128,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     val modoFoco = MutableStateFlow(prefs.getBoolean("modo_foco", true))
     val apps = MutableStateFlow<List<AppInstalado>?>(null)
     val midia = MidiaAtual(app)
+    val bussola = Bussola(app)
+    val som = Som()
+    val bussolaLigada = MutableStateFlow(prefs.getBoolean("bussola", true))
+    fun mudarBussola(v: Boolean) { bussolaLigada.value = v; prefs.edit().putBoolean("bussola", v).apply() }
 
     fun mudarTema(t: Tema) { tema.value = t; prefs.edit().putString("tema", t.name).apply() }
     fun mudarModoFoco(v: Boolean) { modoFoco.value = v; prefs.edit().putBoolean("modo_foco", v).apply() }
@@ -182,6 +198,11 @@ private fun Launcher(vm: LauncherViewModel) {
     val musicaPermitida by vm.midia.permitido.collectAsStateWithLifecycle()
     val brilhoNoite by vm.brilhoNoite.collectAsStateWithLifecycle()
     val boasVindas by vm.boasVindas.collectAsStateWithLifecycle()
+    val bussolaLigada by vm.bussolaLigada.collectAsStateWithLifecycle()
+    var permissaoGps by remember { mutableStateOf(0) } // muda para recompor depois da resposta
+    val pedirGps = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) vm.bussola.ligar(); permissaoGps++
+    }
     var hora by remember { mutableStateOf(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); hora = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) } }
 
@@ -201,7 +222,7 @@ private fun Launcher(vm: LauncherViewModel) {
         ItemMenu("Mapa", Icones.mapa) { Sistema.abrir(ctx, AppsCentral.mapa, "Mapa") },
         ItemMenu("Mídia", Icones.musica) { Sistema.abrir(ctx, AppsCentral.musica, "Música") },
         ItemMenu("Rádio", Icones.radio) { Sistema.abrir(ctx, AppsCentral.radio, "Rádio") },
-        ItemMenu("Telefone", Icones.telefone) { Sistema.abrir(ctx, AppsCentral.telefone, "Telefone") },
+        ItemMenu("Telefone", Icones.telefone, Pagina.TELEFONE),
         ItemMenu("Veículo", Icones.carro, Pagina.VEICULO),
         ItemMenu("Apps", Icones.apps, Pagina.APPS),
         ItemMenu("Ajustes", Icones.ajustes, Pagina.AJUSTES),
@@ -211,7 +232,12 @@ private fun Launcher(vm: LauncherViewModel) {
     TemaRav4(temaEfetivo(tema, estado.farol, hora)) {
         val c = LocalCores.current
         Box(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxSize().background(c.fundo)) {
+        Row(Modifier.fillMaxSize().background(c.fundo).then(if (c.classico) Modifier.drawBehind {
+            drawRect(Brush.radialGradient(listOf(Color(0x8CFF8C14), Color.Transparent),
+                center = Offset(size.width * .28f, size.height * .6f), radius = size.width * .45f))
+            drawRect(Brush.radialGradient(listOf(Color(0x8CFFECBE), Color.Transparent),
+                center = Offset(size.width * .30f, size.height * .62f), radius = size.width * .22f))
+        } else Modifier)) {
             MenuLateral(menu, projecao, pagina) { item ->
                 item.pagina?.let { vm.pagina.value = it }
                 item.acao?.invoke()
@@ -220,8 +246,13 @@ private fun Launcher(vm: LauncherViewModel) {
                 BarraStatus(conexao, estado.ign)
                 Crossfade(pagina, Modifier.weight(1f), animationSpec = tween(250), label = "pagina") { p ->
                     when (p) {
-                        Pagina.INICIO -> TelaInicio(estado, modoFoco, vm.midia)
+                        Pagina.INICIO -> key(permissaoGps) {
+                            TelaInicio(estado, modoFoco, vm.midia,
+                                OpcoesBussola(bussolaLigada, vm.bussola) { pedirGps.launch(android.Manifest.permission.ACCESS_FINE_LOCATION) })
+                        }
                         Pagina.VEICULO -> TelaVeiculo(estado, falhas)
+                        Pagina.SOM -> TelaSom(vm.som) { vm.pagina.value = Pagina.AJUSTES }
+                        Pagina.TELEFONE -> TelaTelefone()
                         Pagina.APPS -> TelaApps(apps)
                         Pagina.AJUSTES -> TelaAjustes(
                             tema, vm::mudarTema, modoFoco, vm::mudarModoFoco,
@@ -229,6 +260,8 @@ private fun Launcher(vm: LauncherViewModel) {
                             sim, vm.simulador::alterar, info, falhas,
                             musicaPermitida, { vm.midia.pedirPermissao(ctx) },
                             brilhoNoite, vm::mudarBrilhoNoite,
+                            bussolaLigada, vm::mudarBussola,
+                            { vm.pagina.value = Pagina.SOM },
                         )
                     }
                 }

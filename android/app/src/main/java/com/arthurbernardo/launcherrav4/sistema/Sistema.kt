@@ -22,6 +22,7 @@ object AppsCentral {
     val telefone = listOf("com.syu.bt", "com.android.dialer")
     val projecao = listOf("com.syu.carlink")
     val ajustesSistema = listOf("com.syu.settings", "com.android.settings")
+    val som = listOf("com.syu.eq")
 }
 
 data class AppInstalado(val rotulo: String, val componente: ComponentName, val icone: ImageBitmap)
@@ -70,6 +71,23 @@ object Sistema {
         val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         return ctx.packageManager.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)
             ?.activityInfo?.packageName == ctx.packageName
+    }
+
+    /** Liga pelo app Bluetooth da central (com.syu.bt atende CALL e DIAL de "tel:"). */
+    fun ligar(ctx: Context, numero: String) {
+        val uri = android.net.Uri.fromParts("tel", numero, null)
+        for (acao in listOf(Intent.ACTION_CALL, Intent.ACTION_DIAL)) {
+            try {
+                ctx.startActivity(Intent(acao, uri).setPackage("com.syu.bt").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return
+            } catch (_: Exception) {}
+        }
+        Toast.makeText(ctx, "Não foi possível ligar pelo Bluetooth da central", Toast.LENGTH_SHORT).show()
+    }
+
+    /** Abre uma tela do app Bluetooth da central pela ação (ex.: "com.syu.bt.act.ActBtContact"). */
+    fun abrirTelaBt(ctx: Context, acao: String) {
+        try { ctx.startActivity(Intent(acao).setPackage("com.syu.bt").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        catch (_: Exception) { abrir(ctx, AppsCentral.telefone, "Telefone") }
     }
 
     fun ajustesTelaInicial(ctx: Context) {
