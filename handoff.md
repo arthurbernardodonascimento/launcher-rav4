@@ -31,6 +31,9 @@ Decisões que valem para todo o projeto:
   - Velocímetro: número menor com 3 dígitos.
   - Cartão de mídia lê o player ativo pelo MediaSession (`sistema/Midia.kt`, serviço `OuvinteNotificacoes`): título, artista, capa, progresso, e os botões controlam esse player. Precisa de "Acesso a notificações" (a tela existe na central; botão em Ajustes e no cartão). Sem a permissão, volta às teclas de mídia.
   - Ajustes mostra se o Launcher RAV4 é a tela inicial padrão e se a música está liberada.
+  - Tema **Automático**: faróis acesos = escuro (sem dado do farol, usa 18h–6h). Com farol aceso, o brilho cai para o valor de Ajustes (30–100%, só enquanto o launcher está na frente).
+  - Tela **Veículo** (`ui/TelaVeiculo.kt`): RAV4 visto de cima com portas abrindo, conta-giros 0–7000 (faixa vermelha a partir de 6000), cartão 4WD LOCK e lista com todos os campos do leitor ("—" quando não vem).
+  - **Boas-vindas** (`ui/BoasVindas.kt`) quando a ignição liga, no máximo uma vez a cada 5 min. O simulador tem chave de ignição.
   - **Testado com a NodeMCU plugada na central (USB): funcionou.** A porta precisa estar em modo host; no modo de depuração ela vira dispositivo e a placa não aparece.
 
 ## 3. Arquivos
@@ -75,5 +78,5 @@ Repositório: `~/Documentos/carro-rav4/launcher-carro` (Linux), publicado em htt
 1. Arthur usar a v0.1 no carro e dizer o que ajustar (tamanhos, cores, o que falta na tela inicial).
 2. Conferir a música no cartão com algo tocando (Spotify, Música da FYT, Bluetooth) e o HOME do volante.
 3. Testar no carro andando (o leitor USB já funciona na central).
-4. Telas da v2: Veículo, Telefone, Som, demais temas e animação de boas-vindas.
+4. Grupo 3: Telefone, Som, temas Rubi/Safira/Clássico 2013, bússola no 4WD LOCK, chamada recebida.
 5. Ajustar o protótipo para 1280x720.

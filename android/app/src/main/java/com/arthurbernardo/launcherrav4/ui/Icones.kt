@@ -37,6 +37,7 @@ object Icones {
             fill = SolidColor(Color.Black),
         ).build()
 
+    val carro = icone("carro", "M18.9 6a1.5 1.5 0 0 0-1.4-1h-11a1.5 1.5 0 0 0-1.4 1L3 12v8c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-1h12v1c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-8zM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3M5 11l1.5-4.5h11L19 11z", furos = true)
     val inicio = icone("inicio", "M12 3 2 11h3v9h5v-6h4v6h5v-9h3z")
     val mapa = icone("mapa", "M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z")
     val musica = icone("musica", "M12 3v10.6A4 4 0 1 0 14 17V7h4V3z")

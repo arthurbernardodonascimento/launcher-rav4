@@ -41,7 +41,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 
-enum class Pagina { INICIO, APPS, AJUSTES }
+enum class Pagina { INICIO, VEICULO, APPS, AJUSTES }
 
 /** Um item do menu lateral: abre uma página do launcher ou um app da central. */
 data class ItemMenu(val rotulo: String, val icone: ImageVector, val pagina: Pagina? = null, val acao: (() -> Unit)? = null)

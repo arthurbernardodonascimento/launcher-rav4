@@ -42,6 +42,7 @@ fun TelaAjustes(
     sim: ControlesSimulador, mudarSim: ((ControlesSimulador) -> ControlesSimulador) -> Unit,
     info: InfoLeitor, falhas: List<String>,
     musicaPermitida: Boolean, permitirMusica: () -> Unit,
+    brilhoNoite: Int, mudarBrilhoNoite: (Int) -> Unit,
 ) {
     val ctx = LocalContext.current
     // Relê ao abrir a tela: pode ter mudado nos ajustes do Android.
@@ -60,6 +61,9 @@ fun TelaAjustes(
                 Text("TELA", style = estiloRotulo())
                 Linha("Tema") {
                     Tema.entries.forEach { Pilula(it.nome, it == tema) { mudarTema(it) } }
+                }
+                Linha("Brilho com faróis acesos") {
+                    listOf(30, 50, 70, 100).forEach { v -> Pilula("$v%", v == brilhoNoite) { mudarBrilhoNoite(v) } }
                 }
                 Linha("Modo foco acima de 80 km/h") { Chave(modoFoco) { mudarModoFoco(!modoFoco) } }
                 Spacer(Modifier.height(6.dp))
@@ -86,6 +90,7 @@ fun TelaAjustes(
                 Text(if (tipoFonte == TipoFonte.SIMULADOR) "Dados de teste no mesmo formato do leitor CAN."
                     else "Só vale com a fonte Simulador (em Dados do carro).",
                     style = TextStyle(color = LocalCores.current.apagado, fontSize = 15.sp))
+                Linha("Ignição") { Chave(sim.ign) { mudarSim { it.copy(ign = !it.ign) } } }
                 Linha("Câmbio") {
                     "PRNDS".forEach { k -> Pilula(k.toString(), sim.cambio == k) { mudarSim { it.copy(cambio = k) } } }
                 }

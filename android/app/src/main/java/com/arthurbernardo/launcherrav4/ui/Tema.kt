@@ -16,7 +16,16 @@ data class Cores(
     val claro: Boolean,
 )
 
-enum class Tema(val nome: String) { CLARO("Claro"), ESCURO("Escuro") }
+enum class Tema(val nome: String) { CLARO("Claro"), ESCURO("Escuro"), AUTO("Automático") }
+
+/** Faróis acesos (lanterna, baixo ou alto) = noite. Sem o dado do farol, usa o relógio (18h às 6h). */
+fun noite(farol: String?, hora: Int): Boolean =
+    if (farol != null) farol != "off" else hora >= 18 || hora < 6
+
+fun temaEfetivo(tema: Tema, farol: String?, hora: Int): Tema = when (tema) {
+    Tema.AUTO -> if (noite(farol, hora)) Tema.ESCURO else Tema.CLARO
+    else -> tema
+}
 
 val CoresClaro = Cores(
     fundo = Color(0xFFEEF1F4), painel = Color.White, painel2 = Color(0xFFF3F5F8), linha = Color(0xFFDDE2E8),

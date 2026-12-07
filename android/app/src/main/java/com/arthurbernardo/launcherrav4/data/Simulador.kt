@@ -21,6 +21,7 @@ data class ControlesSimulador(
     val reserva: Boolean = false,
     val motorQuente: Boolean = false,
     val ac: Boolean = true,
+    val ign: Boolean = true,
 )
 
 /**
@@ -55,6 +56,12 @@ class Simulador : FonteDados {
                 }
                 'R' -> 5.0
                 else -> 0.0
+            }
+            if (!c.ign) {
+                // Carro desligado: o leitor real só manda isto, uma vez por segundo.
+                vel = 0.0
+                emit("""{"t":"estado","ign":false}""")
+                delay(1000); continue
             }
             vel += (alvo - vel) * 0.25
             if (vel < 0.3) vel = 0.0

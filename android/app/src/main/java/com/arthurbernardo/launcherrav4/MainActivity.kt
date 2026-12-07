@@ -18,6 +18,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import android.app.Activity
+import android.view.WindowManager
+import com.arthurbernardo.launcherrav4.ui.BoasVindas
+import com.arthurbernardo.launcherrav4.ui.TelaVeiculo
+import com.arthurbernardo.launcherrav4.ui.temaEfetivo
+import java.util.Calendar
+import kotlinx.coroutines.delay
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -64,7 +75,28 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         runCatching { TipoFonte.valueOf(prefs.getString("fonte", "")!!) }.getOrDefault(TipoFonte.USB),
     )
 
-    init { carro.conectar(fonte(tipoFonte.value)) }
+    val brilhoNoite = MutableStateFlow(prefs.getInt("brilho_noite", 50))
+    fun mudarBrilhoNoite(v: Int) { brilhoNoite.value = v; prefs.edit().putInt("brilho_noite", v).apply() }
+
+    /** Boas-vindas quando a ignição liga (no máximo uma vez a cada 5 min, para quedas de conexão não repetirem). */
+    val boasVindas = MutableStateFlow(false)
+    private var ultimaIgn: Boolean? = null
+    private var ultimasBoasVindas = 0L
+
+    init {
+        carro.conectar(fonte(tipoFonte.value))
+        viewModelScope.launch {
+            carro.estado.collect { e ->
+                val ign = e.ign ?: return@collect
+                val agora = android.os.SystemClock.elapsedRealtime()
+                if (ign && ultimaIgn != true && (ultimasBoasVindas == 0L || agora - ultimasBoasVindas > 5 * 60_000)) {
+                    ultimasBoasVindas = agora
+                    boasVindas.value = true
+                }
+                ultimaIgn = ign
+            }
+        }
+    }
 
     private fun fonte(t: TipoFonte): FonteDados = when (t) {
         TipoFonte.USB -> usb
@@ -148,6 +180,19 @@ private fun Launcher(vm: LauncherViewModel) {
     val fonteAtual by vm.carro.fonte.collectAsStateWithLifecycle()
     val situacao by (fonteAtual?.situacao ?: flowOf("")).collectAsStateWithLifecycle("")
     val musicaPermitida by vm.midia.permitido.collectAsStateWithLifecycle()
+    val brilhoNoite by vm.brilhoNoite.collectAsStateWithLifecycle()
+    val boasVindas by vm.boasVindas.collectAsStateWithLifecycle()
+    var hora by remember { mutableStateOf(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) }
+    LaunchedEffect(Unit) { while (true) { delay(60_000); hora = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) } }
+
+    // Faróis acesos: baixa o brilho da tela enquanto o launcher está na frente.
+    val farolAceso = estado.farol != null && estado.farol != "off"
+    LaunchedEffect(farolAceso, brilhoNoite) {
+        val janela = (ctx as? Activity)?.window ?: return@LaunchedEffect
+        janela.attributes = janela.attributes.apply {
+            screenBrightness = if (farolAceso) brilhoNoite / 100f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        }
+    }
 
     LaunchedEffect(pagina) { if (pagina == Pagina.APPS) vm.recarregarApps() }
 
@@ -157,13 +202,15 @@ private fun Launcher(vm: LauncherViewModel) {
         ItemMenu("Mídia", Icones.musica) { Sistema.abrir(ctx, AppsCentral.musica, "Música") },
         ItemMenu("Rádio", Icones.radio) { Sistema.abrir(ctx, AppsCentral.radio, "Rádio") },
         ItemMenu("Telefone", Icones.telefone) { Sistema.abrir(ctx, AppsCentral.telefone, "Telefone") },
+        ItemMenu("Veículo", Icones.carro, Pagina.VEICULO),
         ItemMenu("Apps", Icones.apps, Pagina.APPS),
         ItemMenu("Ajustes", Icones.ajustes, Pagina.AJUSTES),
     )
     val projecao = ItemMenu("Projeção", Icones.projecao) { Sistema.abrir(ctx, AppsCentral.projecao, "CarLink") }
 
-    TemaRav4(tema) {
+    TemaRav4(temaEfetivo(tema, estado.farol, hora)) {
         val c = LocalCores.current
+        Box(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxSize().background(c.fundo)) {
             MenuLateral(menu, projecao, pagina) { item ->
                 item.pagina?.let { vm.pagina.value = it }
@@ -174,17 +221,21 @@ private fun Launcher(vm: LauncherViewModel) {
                 Crossfade(pagina, Modifier.weight(1f), animationSpec = tween(250), label = "pagina") { p ->
                     when (p) {
                         Pagina.INICIO -> TelaInicio(estado, modoFoco, vm.midia)
+                        Pagina.VEICULO -> TelaVeiculo(estado, falhas)
                         Pagina.APPS -> TelaApps(apps)
                         Pagina.AJUSTES -> TelaAjustes(
                             tema, vm::mudarTema, modoFoco, vm::mudarModoFoco,
                             tipoFonte, vm::mudarFonte, situacao,
                             sim, vm.simulador::alterar, info, falhas,
                             musicaPermitida, { vm.midia.pedirPermissao(ctx) },
+                            brilhoNoite, vm::mudarBrilhoNoite,
                         )
                     }
                 }
                 BarraInferior(estado)
             }
+        }
+        if (boasVindas) BoasVindas { vm.boasVindas.value = false }
         }
     }
 }
