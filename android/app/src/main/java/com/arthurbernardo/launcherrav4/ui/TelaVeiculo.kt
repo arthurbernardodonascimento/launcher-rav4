@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
@@ -54,113 +55,220 @@ import com.arthurbernardo.launcherrav4.data.Portas
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** Tela Veículo: portas no desenho do carro, conta-giros, 4WD LOCK e o resto que o leitor informa. */
+/**
+ * Tela Veículo no layout do protótipo v4: perfil do carro com resumo, portas vistas de cima,
+ * rotação, temperatura do motor e três cartões pequenos. O que o leitor não manda aparece como "—".
+ */
 @Composable
 fun TelaVeiculo(e: EstadoCarro, falhas: List<String>) {
     Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 16.dp, bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        CartaoPortas(e.portas, Modifier.width(330.dp).fillMaxHeight())
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Cartao(Modifier.weight(1f).fillMaxWidth()) {
-                Column(Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 12.dp)) {
-                    Text("ROTAÇÃO", style = estiloRotulo())
-                    ContaGiros(e.rpm, Modifier.weight(1f).fillMaxWidth())
+            CartaoPerfil(e, Modifier.weight(1.25f).fillMaxWidth())
+            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Cartao(Modifier.weight(1f).fillMaxHeight()) {
+                    Medidor(e.rpm?.toFloat(), 0f, 7000f, .86f, "rpm", "ROTAÇÃO · CAN", Modifier.fillMaxSize().padding(8.dp))
+                }
+                Cartao(Modifier.weight(1f).fillMaxHeight()) {
+                    Medidor(e.tempMotor, 40f, 120f, .88f, "°C", "TEMP. MOTOR · CAN", Modifier.fillMaxSize().padding(8.dp))
+                }
+                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val c = LocalCores.current
+                    CartaoPequeno("Consumo instant.", null, Modifier.weight(1f))
+                    CartaoPequeno("Bateria", e.bateria?.let { "%.1f V".format(it).replace('.', ',') }, Modifier.weight(1f),
+                        if ((e.bateria ?: 99f) < 11.8f && (e.rpm ?: 0) > 0) c.perigo else null)
+                    CartaoPequeno("Falhas (DTC)", if (falhas.isEmpty()) "Nenhuma" else falhas.joinToString(", "), Modifier.weight(1f),
+                        if (falhas.isEmpty()) c.ok else c.perigo)
                 }
             }
-            CartaoLock(e.lock4, e.vel)
         }
-        Cartao(Modifier.width(330.dp).fillMaxHeight()) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        CartaoPortas(e.portas, Modifier.width(250.dp).fillMaxHeight())
+    }
+}
+
+@Composable
+private fun Selo(txt: String) {
+    val c = LocalCores.current
+    Text(txt, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(5.dp)).background(c.painel2).padding(horizontal = 6.dp, vertical = 2.dp),
+        style = TextStyle(color = c.apagado, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = .6.sp))
+}
+
+@Composable
+private fun CartaoPequeno(nome: String, valor: String?, modifier: Modifier, cor: Color? = null) {
+    val c = LocalCores.current
+    Cartao(modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(nome, style = TextStyle(color = c.apagado, fontSize = 15.sp))
+            Selo("CAN")
+            Spacer(Modifier.weight(1f))
+            Text(valor ?: "—", style = TextStyle(color = cor ?: c.texto, fontSize = 21.sp, fontWeight = FontWeight.SemiBold), maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun CartaoPerfil(e: EstadoCarro, modifier: Modifier) {
+    val c = LocalCores.current
+    val lock = e.lock4 == true
+    val terra by animateFloatAsState(if (lock) 1f else 0f, tween(700), label = "terra")
+    Cartao(modifier) {
+        // No 4WD LOCK o fundo ganha um tom de terra embaixo, como no protótipo.
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+            0f to c.painel, .55f to c.painel, 1f to lerpCor(c.painel, Color(0xFF7A5835), .22f * terra))))
+        Column(Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, top = 16.dp, bottom = 14.dp)) {
+            Row(Modifier.fillMaxWidth().height(30.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("TOYOTA RAV4 · 2013", style = estiloRotulo())
-                Spacer(Modifier.height(2.dp))
-                Info("Ignição", when (e.ign) { true -> "ligada"; false -> "desligada"; null -> null })
-                Info("Velocidade", e.vel?.let { "${it.roundToInt()} km/h" })
-                Info("Câmbio", e.cambio?.let { k -> if ((k == 'D' || k == 'S') && e.marcha != null) "$k · ${e.marcha}ª" else "$k" })
-                Info("Faróis", e.farol?.let { mapOf("off" to "apagados", "lanterna" to "lanterna", "baixo" to "baixo", "alto" to "alto")[it] ?: it })
-                Info("Freio de mão", e.freioMao?.let { if (it) "puxado" else "solto" }, alerta = e.freioMao == true)
-                Info("Combustível", e.comb?.let { "${it.roundToInt()}%" }, alerta = (e.comb ?: 100f) < 12)
-                Info("Temp. do motor", e.tempMotor?.let { "${it.roundToInt()} °C" }, alerta = (e.tempMotor ?: 0f) > 105)
-                Info("Temp. externa", e.tempExt?.let { "${it.roundToInt()} °C" })
-                Info("Bateria", e.bateria?.let { "%.1f V".format(it).replace('.', ',') }, alerta = (e.bateria ?: 99f) < 11.8f && (e.rpm ?: 0) > 0)
-                Info("A/C", e.ac?.let { if (it) "ligado" else "desligado" })
-                Info("Falhas (DTC)", if (falhas.isEmpty()) "nenhuma" else falhas.joinToString(", "), alerta = falhas.isNotEmpty())
+                Spacer(Modifier.weight(1f))
+                if (lock) Row(Modifier.clip(CircleShape).background(c.lock).padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icones.lock4, null, Modifier.size(15.dp), tint = Color(0xFF1A1200))
+                    Spacer(Modifier.width(6.dp))
+                    Text("4WD LOCK", style = TextStyle(color = Color(0xFF1A1200), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp))
+                }
+            }
+            CarroPerfil(e.portas, terra, Modifier.weight(1f).fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Resumo("Autonomia", null, Modifier.weight(1f))
+                Resumo("Combustível", e.comb?.let { "${it.roundToInt()}%" }, Modifier.weight(1f))
+                Resumo("Odômetro", null, Modifier.weight(1f))
+                Resumo("Próx. revisão", null, Modifier.weight(1f))
             }
         }
     }
 }
 
+private fun lerpCor(a: Color, b: Color, f: Float) = androidx.compose.ui.graphics.lerp(a, b, f)
+
 @Composable
-private fun Info(nome: String, valor: String?, alerta: Boolean = false) {
+private fun Resumo(nome: String, valor: String?, modifier: Modifier) {
     val c = LocalCores.current
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.painel2).padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Text(nome, Modifier.weight(1f), style = TextStyle(color = c.apagado, fontSize = 15.sp))
-        Text(valor ?: "—", style = TextStyle(color = if (alerta) c.perigo else c.texto, fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(c.painel2).padding(horizontal = 16.dp, vertical = 9.dp)) {
+        Text(nome.uppercase(), style = TextStyle(color = c.prata, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.4.sp))
+        Text(valor ?: "—", style = TextStyle(color = c.texto, fontSize = 20.sp, fontWeight = FontWeight.SemiBold))
     }
 }
 
+// ---------- medidor redondo (rotação e temperatura), geometria do protótipo: caixa 230x200 ----------
 @Composable
-private fun CartaoLock(lock4: Boolean?, vel: Float?) {
+private fun Medidor(valor: Float?, min: Float, max: Float, vermelho: Float, unidade: String, rotulo: String, modifier: Modifier) {
     val c = LocalCores.current
-    val ligado = lock4 == true
-    val fundo by animateColorAsState(if (ligado) c.lock.copy(alpha = .16f) else c.painel, tween(500), label = "lock")
-    Cartao(Modifier.fillMaxWidth().height(110.dp)) {
-        Row(Modifier.fillMaxSize().background(fundo).padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(58.dp).clip(CircleShape).background(if (ligado) c.lock else c.painel2), contentAlignment = Alignment.Center) {
-                Icon(Icones.lock4, null, Modifier.size(30.dp), tint = if (ligado) Color(0xFF1A1200) else c.apagado)
-            }
-            Spacer(Modifier.width(18.dp))
-            Column(Modifier.weight(1f)) {
-                Text("4WD LOCK", style = TextStyle(color = c.texto, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp))
-                Text(
-                    when (lock4) {
-                        true -> if ((vel ?: 0f) >= 32) "Travado · solta sozinho acima de 40 km/h" else "Travado · tração 50/50 nas quatro rodas"
-                        false -> "Livre · tração automática"
-                        null -> "Sem informação do leitor"
-                    },
-                    style = TextStyle(color = if (ligado) c.lock else c.apagado, fontSize = 16.sp),
-                )
-            }
-        }
-    }
-}
-
-// ---------- conta-giros ----------
-private const val RPM_MAX = 7000f
-private const val RPM_VERMELHO = 6000f
-
-@Composable
-private fun ContaGiros(rpm: Int?, modifier: Modifier) {
-    val c = LocalCores.current
-    val v by animateFloatAsState((rpm ?: 0).toFloat(), tween(110, easing = LinearEasing), label = "rpm")
-    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val lado = min(maxWidth.value, maxHeight.value * 1.25f)
-        Canvas(Modifier.size(lado.dp, (lado * .8f).dp)) {
-            val r = size.width * .42f
-            val centro = Offset(size.width / 2, size.height * .58f)
-            val caixa = Offset(centro.x - r, centro.y - r)
+    val v by animateFloatAsState(valor ?: min, tween(110, easing = LinearEasing), label = rotulo)
+    BoxWithConstraints(modifier) {
+        val esc = min(maxWidth.value / 230f, maxHeight.value / 200f)   // dp por unidade do desenho
+        val sobraY = (maxHeight.value - 200f * esc) / 2
+        Canvas(Modifier.fillMaxSize()) {
+            val k = size.width / maxWidth.value * esc                     // px por unidade
+            val ox = (size.width - 230f * k) / 2
+            val oy = (size.height - 200f * k) / 2
+            val r = 86f * k
+            val caixa = Offset(ox + (115f - 86f) * k, oy + (112f - 86f) * k)
             val tam = Size(2 * r, 2 * r)
-            val a0 = 150f; val varre = 240f
-            drawArc(c.linha, a0, varre, false, caixa, tam, style = Stroke(14f, cap = StrokeCap.Round))
-            val fVerm = RPM_VERMELHO / RPM_MAX
-            drawArc(c.perigo.copy(alpha = .35f), a0 + varre * fVerm, varre * (1 - fVerm), false, caixa, tam, style = Stroke(14f))
-            val f = (v / RPM_MAX).coerceIn(0f, 1f)
-            if (rpm != null) drawArc(if (v >= RPM_VERMELHO) c.perigo else c.ponteiro, a0, varre * f.coerceAtLeast(.003f), false, caixa, tam,
-                style = Stroke(14f, cap = StrokeCap.Round))
-            for (k in 0..7) {
-                val ang = Math.toRadians((a0 + varre * k / 7f).toDouble())
-                val p1 = Offset(centro.x + (r - 22) * kotlin.math.cos(ang).toFloat(), centro.y + (r - 22) * kotlin.math.sin(ang).toFloat())
-                val p2 = Offset(centro.x + (r - 38) * kotlin.math.cos(ang).toFloat(), centro.y + (r - 38) * kotlin.math.sin(ang).toFloat())
-                drawLine(if (k >= 6) c.perigo else c.apagado, p1, p2, 3f, StrokeCap.Round)
+            val traço = Stroke(6f * k, cap = StrokeCap.Round)
+            drawArc(c.linha, 135f, 270f, false, caixa, tam, style = traço)
+            drawArc(c.perigo, 135f + 270f * vermelho, 270f * (1 - vermelho), false, caixa, tam, style = traço)
+            if (valor != null) {
+                val f = ((v - min) / (max - min)).coerceIn(.001f, 1f)
+                drawArc(c.ponteiro, 135f, 270f * f, false, caixa, tam, style = traço)
             }
         }
-        Column(Modifier.offset(y = (lado * .04f).dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(if (rpm == null) "—" else "${(v / 10).roundToInt() * 10}",
-                style = TextStyle(color = c.texto, fontSize = (lado * .17f).sp, fontWeight = FontWeight.Light))
-            Text("RPM", style = TextStyle(color = c.apagado, fontSize = 16.sp, letterSpacing = 2.sp))
+        Text(if (valor == null) "—" else v.roundToInt().toString(),
+            Modifier.align(Alignment.TopCenter).offset(y = (sobraY + 72f * esc).dp),
+            style = TextStyle(color = c.texto, fontSize = (46f * esc).sp, fontWeight = FontWeight.Light))
+        Text(unidade, Modifier.align(Alignment.TopCenter).offset(y = (sobraY + 128f * esc).dp),
+            style = TextStyle(color = c.apagado, fontSize = (13f * esc).sp))
+        Text(rotulo, Modifier.align(Alignment.TopCenter).offset(y = (sobraY + 178f * esc).dp),
+            style = TextStyle(color = c.apagado, fontSize = (13f * esc).sp, letterSpacing = 1.5.sp))
+    }
+}
+
+// ---------- RAV4 de perfil (lado do motorista, frente para a esquerda), caixa 640x222 ----------
+private val perfilCorpo by lazy { caminho("M62 166 L52 160 Q44 148 46 132 Q48 120 60 116 L104 104 Q160 96 214 92 L264 52 Q278 43 300 42 L470 46 Q512 49 534 60 L566 92 L576 128 Q580 148 576 162 L566 166 L516 166 A46 46 0 0 0 424 166 L196 166 A46 46 0 0 0 104 166 Z") }
+private val perfilTerreno by lazy { caminho("M0 222 L0 203 Q40 196 90 201 Q150 208 210 202 Q270 197 330 203 Q400 209 470 202 Q540 196 640 202 L640 222Z") }
+private val perfilBarro by lazy { caminho("M30 170 L30 140 Q52 130 70 141 Q86 128 104 137 Q124 126 146 135 Q170 140 196 132 Q228 141 260 134 Q300 143 340 135 Q380 142 420 134 Q452 141 484 132 Q510 139 536 130 Q556 137 590 128 L600 170Z") }
+private val perfilArcos by lazy { caminho("M104 166 A46 46 0 0 1 196 166 M424 166 A46 46 0 0 1 516 166") }
+private val perfilSaias by lazy { caminho("M196 166 L424 166 L424 155 L196 157Z M516 166 L566 166 L574 150 L520 153Z M62 166 L104 166 L102 155 L54 157Z") }
+private val perfilVidros by lazy { caminho("M238 96 L274 56 Q286 50 304 50 L466 53 Q502 56 526 68 L548 82 L500 86 Z") }
+private val perfilColunas by lazy { caminho("M356 51 L365 51 L366 92 L357 93Z M461 53 L473 54 L483 88 L471 89Z") }
+private val perfilRack by lazy { caminho("M300 40 L470 44 Q494 46 508 51") }
+private val perfilAerofolio by lazy { caminho("M492 49 Q520 51 538 62") }
+private val perfilVinco by lazy { caminho("M114 113 Q330 104 572 96") }
+private val perfilVinco2 by lazy { caminho("M120 138 Q330 131 576 124") }
+private val perfilPortas by lazy { caminho("M238 96 L212 128 L208 158 M361 94 L363 158 M486 88 L492 116") }
+private val perfilRetrovisor by lazy { caminho("M240 90 Q252 81 266 86 L264 98 L244 99Z") }
+private val perfilFarol by lazy { caminho("M60 116 L104 104 L122 110 L68 128Z") }
+private val perfilGrade by lazy { caminho("M48 142 L76 138 L80 154 L52 157Z") }
+private val perfilLanterna by lazy { caminho("M562 90 L570 94 L576 124 L566 122Z") }
+private val portaDianteira by lazy { caminho("M238 97 L360 95 L362 157 L210 159 L212 129Z") }
+private val portaTraseira by lazy { caminho("M366 95 L486 89 L492 116 Q470 122 462 148 L462 157 L364 158Z") }
+private val portaMalas by lazy { caminho("M534 61 L566 93 L574 126 L556 126 L548 84Z") }
+
+@Composable
+private fun CarroPerfil(portas: Portas?, terra: Float, modifier: Modifier) {
+    val c = LocalCores.current
+    val mot by animateFloatAsState(if (portas?.mot == true) 1f else 0f, tween(300), label = "pmot")
+    val te by animateFloatAsState(if (portas?.te == true) 1f else 0f, tween(300), label = "pte")
+    val mala by animateFloatAsState(if (portas?.mala == true) 1f else 0f, tween(300), label = "pmala")
+    val lataria = remember { Brush.verticalGradient(0f to Color(0xFF5A626D), .18f to Color(0xFF2A2F36), .55f to Color(0xFF121519), 1f to Color(0xFF07080A), startY = 42f, endY = 166f) }
+    val vidro = remember { Brush.verticalGradient(listOf(Color(0xFF090C10), Color(0xFF202A35)), 50f, 96f) }
+    val chao = remember { Brush.verticalGradient(listOf(Color(0xFF7A5835), Color(0xFF3B2A19)), 196f, 222f) }
+
+    Canvas(modifier) {
+        val esc = min(size.width / 640f, size.height / 222f)
+        translate((size.width - 640f * esc) / 2, (size.height - 222f * esc) / 2) {
+            scale(esc, esc, pivot = Offset.Zero) {
+                if (terra > 0f) drawPath(perfilTerreno, chao, alpha = terra)
+                drawOval(Color.Black.copy(alpha = .45f - .25f * terra), Offset(30f, 197f), Size(580f, 18f))
+                // Carroceria: o protótipo estica 20% na vertical (translate(0,-41) scale(1,1.2)).
+                translate(0f, -41f) {
+                    scale(1f, 1.2f, pivot = Offset.Zero) {
+                        drawPath(perfilCorpo, lataria)
+                        if (terra > 0f) {
+                            clipPath(perfilCorpo) { drawPath(perfilBarro, Color(0xFF6E4F2F), alpha = .9f * terra) }
+                        }
+                        drawPath(perfilCorpo, Color.White.copy(alpha = .32f), style = Stroke(1.2f))
+                        drawPath(perfilArcos, Color(0xFF14171C), style = Stroke(8f))
+                        drawPath(perfilSaias, Color(0xFF14171C))
+                        drawPath(perfilVidros, vidro)
+                        drawPath(perfilColunas, Color(0xFF0D1014))
+                        drawPath(perfilRack, Color(0xFFCFD6DE), style = Stroke(3f, cap = StrokeCap.Round))
+                        drawLine(Color(0xFF8A939F), Offset(318f, 43f), Offset(318f, 40f), 4f)
+                        drawLine(Color(0xFF8A939F), Offset(462f, 46f), Offset(462f, 43f), 4f)
+                        drawPath(perfilAerofolio, Color(0xFF1B1F25), style = Stroke(4f, cap = StrokeCap.Round))
+                        drawPath(perfilVinco, Color.White.copy(alpha = .24f), style = Stroke(1.5f))
+                        drawPath(perfilVinco2, Color.Black.copy(alpha = .28f), style = Stroke(1.2f))
+                        drawPath(perfilPortas, Color.Black.copy(alpha = .45f), style = Stroke(1.4f))
+                        drawRoundRect(Color(0xFF2A3038), Offset(326f, 103f), Size(20f, 4f), CornerRadius(2f))
+                        drawRoundRect(Color(0xFF2A3038), Offset(450f, 100f), Size(20f, 4f), CornerRadius(2f))
+                        drawPath(perfilRetrovisor, Color(0xFF3A414B))
+                        drawPath(perfilFarol, Color(0xFFEEF5FF), alpha = .92f)
+                        drawPath(perfilGrade, Color(0xFF0D1014))
+                        drawPath(perfilLanterna, Color(0xFFD11F2D))
+                        if (mot > 0f) drawPath(portaDianteira, c.perigo, alpha = .55f * mot)
+                        if (te > 0f) drawPath(portaTraseira, c.perigo, alpha = .55f * te)
+                        if (mala > 0f) drawPath(portaMalas, c.perigo, alpha = .55f * mala)
+                    }
+                }
+                if (terra > 0f) drawLine(c.lock.copy(alpha = terra), Offset(150f, 200f), Offset(470f, 200f), 3f,
+                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
+                roda(150f, 164f, c.lock.copy(alpha = terra))
+                roda(470f, 164f, c.lock.copy(alpha = terra))
+            }
         }
     }
+}
+
+private fun DrawScope.roda(cx: Float, cy: Float, contornoLock: Color) {
+    drawCircle(Color(0xFF0A0C0F), 40f, Offset(cx, cy))
+    if (contornoLock.alpha > 0f) drawCircle(contornoLock, 40f, Offset(cx, cy), style = Stroke(4f))
+    val aroLocal = Brush.linearGradient(listOf(Color(0xFFE3E8EE), Color(0xFF6B7480)), Offset(cx - 29f, cy - 29f), Offset(cx + 29f, cy + 29f))
+    drawCircle(aroLocal, 29f, Offset(cx, cy))
+    drawCircle(Color(0xFF1A1E24), 27f, Offset(cx, cy))
+    val raio = Path().apply {
+        moveTo(cx - 3.2f, cy - 7f); lineTo(cx - 6f, cy - 26f); lineTo(cx + 6f, cy - 26f); lineTo(cx + 3.2f, cy - 7f); close()
+    }
+    for (i in 0 until 5) rotate(i * 72f, Offset(cx, cy)) { drawPath(raio, aroLocal) }
+    drawCircle(Color(0xFF9AA3AE), 7f, Offset(cx, cy))
+    drawCircle(Color(0xFF2A3038), 3f, Offset(cx, cy))
 }
 
 // ---------- RAV4 visto de cima (mesmo desenho do protótipo, frente para cima) ----------
@@ -179,7 +287,9 @@ private fun CartaoPortas(portas: Portas?, modifier: Modifier) {
     val c = LocalCores.current
     Cartao(modifier) {
         Column(Modifier.fillMaxSize().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("PORTAS", Modifier.fillMaxWidth(), style = estiloRotulo())
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("PORTAS", style = estiloRotulo()); Selo("CAN")
+            }
             CarroCima(portas, Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp))
             val abertas = portas?.let {
                 listOfNotNull("dianteira esq.".takeIf { _ -> it.mot }, "dianteira dir.".takeIf { _ -> it.pas },
@@ -188,8 +298,8 @@ private fun CartaoPortas(portas: Portas?, modifier: Modifier) {
             Text(
                 when { abertas == null -> "Sem informação das portas"; abertas.isEmpty() -> "Todas as portas fechadas"
                     else -> "Aberta: " + abertas.joinToString(", ") },
-                style = TextStyle(color = if (abertas.isNullOrEmpty()) c.apagado else c.perigo, fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold),
+                style = TextStyle(color = if (abertas.isNullOrEmpty()) c.apagado else c.perigo, fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center),
             )
         }
     }
