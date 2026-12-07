@@ -112,10 +112,12 @@ fun Velocimetro(vel: Float?, lock4: Boolean, modifier: Modifier = Modifier) {
         val dens = constraints.maxWidth / maxWidth.value
         fun px(y: Float): Dp = ((sobraY + y * escala) / dens).dp
         val numero = if (vel == null) "—" else Math.round(v).toString()
+        // Com 3 dígitos o número diminui para não encostar nos rótulos 60 e 160.
+        val tamNumero = if (numero.length >= 3) 96f else 120f
         androidx.compose.material3.Text(
             numero,
-            modifier = Modifier.align(androidx.compose.ui.Alignment.TopCenter).offset(y = px(100f)),
-            style = TextStyle(color = c.texto, fontSize = (120 * escala / dens).sp, fontWeight = FontWeight.Light,
+            modifier = Modifier.align(androidx.compose.ui.Alignment.TopCenter).offset(y = px(100f + (120f - tamNumero) * .55f)),
+            style = TextStyle(color = c.texto, fontSize = (tamNumero * escala / dens).sp, fontWeight = FontWeight.Light,
                 letterSpacing = (-4 * escala / dens).sp),
         )
         androidx.compose.material3.Text(

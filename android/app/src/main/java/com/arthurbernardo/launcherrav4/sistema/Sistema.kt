@@ -65,6 +65,13 @@ object Sistema {
             .sortedBy { it.rotulo.lowercase() }
     }
 
+    /** Este launcher é o que abre no botão HOME? */
+    fun eTelaInicialPadrao(ctx: Context): Boolean {
+        val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        return ctx.packageManager.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)
+            ?.activityInfo?.packageName == ctx.packageName
+    }
+
     fun ajustesTelaInicial(ctx: Context) {
         val i = Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try { ctx.startActivity(i) } catch (_: Exception) {

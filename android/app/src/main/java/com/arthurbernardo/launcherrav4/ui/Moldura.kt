@@ -130,34 +130,40 @@ fun BarraInferior(e: EstadoCarro) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Chip(Icones.temp) {
-            Valor(e.tempExt?.let { "${it.roundToInt()}°C" })
-            Text("ext.", style = TextStyle(color = c.apagado, fontSize = 16.sp))
+        // Só aparece o que o leitor informa (campo ausente = desconhecido, docs/dados-do-carro.md).
+        e.tempExt?.let { t ->
+            Chip(Icones.temp) {
+                Valor("${t.roundToInt()}°C")
+                Text("ext.", style = TextStyle(color = c.apagado, fontSize = 16.sp))
+            }
         }
-        Chip(Icones.ventilador) {
-            val ligado = e.ac == true
-            Text("A/C", style = TextStyle(color = if (ligado) c.destaque else c.apagado,
-                fontSize = 17.sp, fontWeight = FontWeight.Bold))
-            Text(when (e.ac) { true -> "ligado"; false -> "desligado"; null -> "—" },
-                style = TextStyle(color = c.apagado, fontSize = 16.sp))
+        e.ac?.let { ligado ->
+            Chip(Icones.ventilador) {
+                Text("A/C", style = TextStyle(color = if (ligado) c.destaque else c.apagado,
+                    fontSize = 17.sp, fontWeight = FontWeight.Bold))
+                Text(if (ligado) "ligado" else "desligado", style = TextStyle(color = c.apagado, fontSize = 16.sp))
+            }
         }
-        val abertas = e.portas?.abertas
-        Chip(Icones.porta, cor = if ((abertas ?: 0) > 0) c.perigo else null) {
-            Text(
-                when { abertas == null -> "Portas —"; abertas == 0 -> "Portas fechadas"
-                    abertas == 1 -> "Porta aberta"; else -> "$abertas portas abertas" },
-                style = TextStyle(color = if ((abertas ?: 0) > 0) c.perigo else c.texto, fontSize = 17.sp),
-            )
+        e.portas?.abertas?.let { abertas ->
+            Chip(Icones.porta, cor = if (abertas > 0) c.perigo else null) {
+                Text(
+                    when (abertas) { 0 -> "Portas fechadas"; 1 -> "Porta aberta"; else -> "$abertas portas abertas" },
+                    style = TextStyle(color = if (abertas > 0) c.perigo else c.texto, fontSize = 17.sp),
+                )
+            }
         }
-        Chip(Icones.combustivel, Modifier.weight(1f)) {
-            val comb = e.comb
-            val reserva = comb != null && comb < 12
-            LinearProgressIndicator(
-                progress = { (comb ?: 0f) / 100f },
-                modifier = Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(3.dp)),
-                color = if (reserva) c.aviso else c.prata, trackColor = c.linha, drawStopIndicator = {}, gapSize = 0.dp,
-            )
-            Valor(comb?.let { "${it.roundToInt()}%" })
+        val comb = e.comb
+        if (comb != null) {
+            Chip(Icones.combustivel, Modifier.weight(1f)) {
+                LinearProgressIndicator(
+                    progress = { comb / 100f },
+                    modifier = Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(3.dp)),
+                    color = if (comb < 12) c.aviso else c.prata, trackColor = c.linha, drawStopIndicator = {}, gapSize = 0.dp,
+                )
+                Valor("${comb.roundToInt()}%")
+            }
+        } else {
+            Spacer(Modifier.weight(1f))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             BotaoRedondo(Icones.menos, 48.dp) { Sistema.mudarVolume(ctx, -1); volume = Sistema.volume(ctx) }

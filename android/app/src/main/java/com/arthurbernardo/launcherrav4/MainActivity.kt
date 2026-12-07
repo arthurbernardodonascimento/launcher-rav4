@@ -33,6 +33,7 @@ import com.arthurbernardo.launcherrav4.data.Simulador
 import com.arthurbernardo.launcherrav4.data.TipoFonte
 import com.arthurbernardo.launcherrav4.sistema.AppInstalado
 import com.arthurbernardo.launcherrav4.sistema.AppsCentral
+import com.arthurbernardo.launcherrav4.sistema.MidiaAtual
 import com.arthurbernardo.launcherrav4.sistema.Sistema
 import com.arthurbernardo.launcherrav4.ui.BarraInferior
 import com.arthurbernardo.launcherrav4.ui.BarraStatus
@@ -82,6 +83,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     val tema = MutableStateFlow(Tema.valueOf(prefs.getString("tema", Tema.CLARO.name) ?: Tema.CLARO.name))
     val modoFoco = MutableStateFlow(prefs.getBoolean("modo_foco", true))
     val apps = MutableStateFlow<List<AppInstalado>?>(null)
+    val midia = MidiaAtual(app)
 
     fun mudarTema(t: Tema) { tema.value = t; prefs.edit().putString("tema", t.name).apply() }
     fun mudarModoFoco(v: Boolean) { modoFoco.value = v; prefs.edit().putBoolean("modo_foco", v).apply() }
@@ -108,6 +110,12 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) vm.pagina.value = Pagina.INICIO
+    }
+
+    // Ao voltar para o launcher (por exemplo, depois de dar a permissão de notificações).
+    override fun onResume() {
+        super.onResume()
+        vm.midia.iniciar()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -139,6 +147,7 @@ private fun Launcher(vm: LauncherViewModel) {
     val tipoFonte by vm.tipoFonte.collectAsStateWithLifecycle()
     val fonteAtual by vm.carro.fonte.collectAsStateWithLifecycle()
     val situacao by (fonteAtual?.situacao ?: flowOf("")).collectAsStateWithLifecycle("")
+    val musicaPermitida by vm.midia.permitido.collectAsStateWithLifecycle()
 
     LaunchedEffect(pagina) { if (pagina == Pagina.APPS) vm.recarregarApps() }
 
@@ -164,12 +173,13 @@ private fun Launcher(vm: LauncherViewModel) {
                 BarraStatus(conexao, estado.ign)
                 Crossfade(pagina, Modifier.weight(1f), animationSpec = tween(250), label = "pagina") { p ->
                     when (p) {
-                        Pagina.INICIO -> TelaInicio(estado, modoFoco)
+                        Pagina.INICIO -> TelaInicio(estado, modoFoco, vm.midia)
                         Pagina.APPS -> TelaApps(apps)
                         Pagina.AJUSTES -> TelaAjustes(
                             tema, vm::mudarTema, modoFoco, vm::mudarModoFoco,
                             tipoFonte, vm::mudarFonte, situacao,
                             sim, vm.simulador::alterar, info, falhas,
+                            musicaPermitida, { vm.midia.pedirPermissao(ctx) },
                         )
                     }
                 }

@@ -41,8 +41,11 @@ fun TelaAjustes(
     tipoFonte: TipoFonte, mudarFonte: (TipoFonte) -> Unit, situacao: String,
     sim: ControlesSimulador, mudarSim: ((ControlesSimulador) -> ControlesSimulador) -> Unit,
     info: InfoLeitor, falhas: List<String>,
+    musicaPermitida: Boolean, permitirMusica: () -> Unit,
 ) {
     val ctx = LocalContext.current
+    // Relê ao abrir a tela: pode ter mudado nos ajustes do Android.
+    val padrao = androidx.compose.runtime.remember { Sistema.eTelaInicialPadrao(ctx) }
     Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 16.dp, bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Cartao(Modifier.weight(1f).fillMaxHeight()) {
@@ -61,7 +64,13 @@ fun TelaAjustes(
                 Linha("Modo foco acima de 80 km/h") { Chave(modoFoco) { mudarModoFoco(!modoFoco) } }
                 Spacer(Modifier.height(6.dp))
                 Text("SISTEMA", style = estiloRotulo())
-                Linha("Escolher a tela inicial padrão") { Pilula("Abrir", false) { Sistema.ajustesTelaInicial(ctx) } }
+                Linha("Tela inicial padrão") {
+                    Valor(if (padrao) "Launcher RAV4" else "outro launcher")
+                    if (!padrao) Pilula("Escolher", false) { Sistema.ajustesTelaInicial(ctx) }
+                }
+                Linha("Música tocando na tela inicial") {
+                    if (musicaPermitida) Valor("permitido") else Pilula("Permitir", false, permitirMusica)
+                }
                 Linha("Ajustes da central") { Pilula("Abrir", false) { Sistema.abrir(ctx, AppsCentral.ajustesSistema, "Ajustes") } }
                 Spacer(Modifier.height(6.dp))
                 Text("SOBRE", style = estiloRotulo())

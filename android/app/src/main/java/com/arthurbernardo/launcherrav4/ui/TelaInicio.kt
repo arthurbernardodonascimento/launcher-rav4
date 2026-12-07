@@ -1,6 +1,5 @@
 package com.arthurbernardo.launcherrav4.ui
 
-import android.view.KeyEvent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -47,13 +46,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arthurbernardo.launcherrav4.data.EstadoCarro
-import com.arthurbernardo.launcherrav4.sistema.AppsCentral
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.arthurbernardo.launcherrav4.sistema.Midia
+import com.arthurbernardo.launcherrav4.sistema.MidiaAtual
 import com.arthurbernardo.launcherrav4.sistema.Sistema
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
-fun TelaInicio(e: EstadoCarro, modoFoco: Boolean) {
+fun TelaInicio(e: EstadoCarro, modoFoco: Boolean, midia: MidiaAtual) {
     // Modo foco: acima de 80 km/h a mídia some e o velocímetro ocupa a tela (volta abaixo de 70).
     var foco by remember { mutableStateOf(false) }
     val vel = e.vel ?: 0f
@@ -64,7 +68,7 @@ fun TelaInicio(e: EstadoCarro, modoFoco: Boolean) {
         PainelVelocidade(e, Modifier.weight(1.45f).fillMaxHeight())
         AnimatedVisibility(!foco, Modifier.weight(1f).fillMaxHeight(),
             enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
-            CartaoMidia(Modifier.fillMaxSize())
+            CartaoMidia(midia, Modifier.fillMaxSize())
         }
     }
 }
@@ -171,15 +175,19 @@ private fun Marchas(cambio: Char?, marcha: Int?) {
 }
 
 /**
- * Cartão de mídia. Na v1 ele não lê o que está tocando (isso exige permissão de notificações);
- * os botões mandam play/pausa/faixa para o app que estiver tocando, e a capa abre o app Música.
+ * Cartão de mídia: mostra o que está tocando em qualquer player (MediaSession).
+ * Sem a permissão de acesso às notificações, funciona como na v0.1 (só os botões).
  */
 @Composable
-private fun CartaoMidia(modifier: Modifier) {
+private fun CartaoMidia(midiaAtual: MidiaAtual, modifier: Modifier) {
     val c = LocalCores.current
     val ctx = LocalContext.current
-    var tocando by remember { mutableStateOf(Sistema.tocando(ctx)) }
-    LaunchedEffect(Unit) { while (true) { tocando = Sistema.tocando(ctx); delay(1000) } }
+    val midia by midiaAtual.midia.collectAsStateWithLifecycle()
+    val permitido by midiaAtual.permitido.collectAsStateWithLifecycle()
+    // Sem permissão não há como saber se está tocando além do AudioManager.
+    var tocandoSistema by remember { mutableStateOf(false) }
+    LaunchedEffect(midia == null) { while (midia == null) { tocandoSistema = Sistema.tocando(ctx); delay(1000) } }
+    val tocando = midia?.tocando ?: tocandoSistema
 
     Cartao(modifier) {
         Column(Modifier.fillMaxSize().padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally,
@@ -187,23 +195,64 @@ private fun CartaoMidia(modifier: Modifier) {
             Box(
                 Modifier.size(240.dp).clip(RoundedCornerShape(24.dp))
                     .background(Brush.linearGradient(listOf(c.arteA, c.arteB)))
-                    .toque { Sistema.abrir(ctx, AppsCentral.musica, "Música") },
+                    .toque { midiaAtual.abrirApp(ctx) },
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icones.musica, null, Modifier.size(76.dp), tint = Color.White.copy(alpha = .9f)) }
-            Spacer(Modifier.height(22.dp))
-            Text(if (tocando) "Tocando agora" else "Mídia", style = estiloRotulo())
+            ) {
+                val capa = midia?.capa
+                if (capa != null) {
+                    val img = remember(capa) { capa.asImageBitmap() }
+                    Image(img, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                } else {
+                    Icon(Icones.musica, null, Modifier.size(76.dp), tint = Color.White.copy(alpha = .9f))
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            Text((midia?.app ?: "Mídia").uppercase(), style = estiloRotulo(), maxLines = 1)
             Spacer(Modifier.height(6.dp))
-            Text(if (tocando) "Toque na capa para abrir" else "Toque na capa para abrir a Música",
+            Text(midia?.titulo ?: if (permitido) "Nada tocando" else "Toque na capa para abrir a Música",
                 style = TextStyle(color = c.texto, fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(14.dp))
+            midia?.artista?.let {
+                Text(it, style = TextStyle(color = c.apagado, fontSize = 17.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            midia?.let { m -> if (m.duracaoMs != null) BarraProgresso(m) }
+            Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.CenterVertically) {
-                BotaoRedondo(Icones.anterior) { Sistema.teclaMidia(ctx, KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
+                BotaoRedondo(Icones.anterior) { midiaAtual.anterior() }
                 BotaoRedondo(if (tocando) Icones.pausa else Icones.play, 64.dp, cheio = true) {
-                    Sistema.teclaMidia(ctx, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE); tocando = !tocando
+                    midiaAtual.tocarPausar(); if (midia == null) tocandoSistema = !tocandoSistema
                 }
-                BotaoRedondo(Icones.proxima) { Sistema.teclaMidia(ctx, KeyEvent.KEYCODE_MEDIA_NEXT) }
+                BotaoRedondo(Icones.proxima) { midiaAtual.proxima() }
+            }
+            if (!permitido) {
+                Spacer(Modifier.height(12.dp))
+                Text("Mostrar a música tocando", Modifier.clip(CircleShape).background(c.painel2)
+                    .toque { midiaAtual.pedirPermissao(ctx) }.padding(horizontal = 14.dp, vertical = 7.dp),
+                    style = TextStyle(color = c.destaque, fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
             }
         }
     }
+}
+
+@Composable
+private fun BarraProgresso(m: Midia) {
+    val c = LocalCores.current
+    var agora by remember(m) { mutableStateOf(m.posicaoAgora() ?: 0L) }
+    LaunchedEffect(m) { while (m.tocando) { delay(1000); agora = m.posicaoAgora() ?: 0L } }
+    val dur = m.duracaoMs ?: return
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+        Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.linha)) {
+            Box(Modifier.fillMaxWidth((agora.toFloat() / dur).coerceIn(0f, 1f)).height(4.dp).background(c.texto))
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            Text(tempo(agora), style = TextStyle(color = c.apagado, fontSize = 13.sp))
+            Spacer(Modifier.weight(1f))
+            Text(tempo(dur), style = TextStyle(color = c.apagado, fontSize = 13.sp))
+        }
+    }
+}
+
+private fun tempo(ms: Long): String {
+    val s = (ms / 1000).coerceAtLeast(0)
+    return "%d:%02d".format(s / 60, s % 60)
 }

@@ -47,5 +47,16 @@
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/leitor_usb" />
         </activity>
+
+        <!-- Só para ler o que está tocando (MediaSession); o launcher não guarda notificações. -->
+        <service
+            android:name=".sistema.OuvinteNotificacoes"
+            android:exported="true"
+            android:label="Launcher RAV4 · música na tela inicial"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

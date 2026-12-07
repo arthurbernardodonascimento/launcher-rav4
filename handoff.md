@@ -27,6 +27,10 @@ Decisões que valem para todo o projeto:
   - `data/FonteUsb.kt`: usb-serial-for-android 3.9.0 (JitPack), 115200 8N1, sem mexer em DTR/RTS, junta bytes em linhas (`JuntaLinhas`), procura a placa de novo a cada 1,5 s se o cabo sair. Plugar a NodeMCU (CH340 `0x1A86` ou CP2102 `0x10C4`, `res/xml/leitor_usb.xml`) abre o launcher e dá a permissão.
   - `data/FonteWifi.kt`: OkHttp 4.12, `ws://192.168.4.1:81/`, reconecta a cada 2 s. A central precisa estar na rede `RAV4-CAN`.
   - Barra de status: "Leitor USB", "Leitor Wi-Fi", "… · carro desligado" ou "Sem dados do carro". Ajustes mostra a situação da fonte.
+  - Barra inferior só mostra o que o leitor informa (temp. externa, A/C, portas, combustível somem quando o campo não vem).
+  - Velocímetro: número menor com 3 dígitos.
+  - Cartão de mídia lê o player ativo pelo MediaSession (`sistema/Midia.kt`, serviço `OuvinteNotificacoes`): título, artista, capa, progresso, e os botões controlam esse player. Precisa de "Acesso a notificações" (a tela existe na central; botão em Ajustes e no cartão). Sem a permissão, volta às teclas de mídia.
+  - Ajustes mostra se o Launcher RAV4 é a tela inicial padrão e se a música está liberada.
   - **Testado com a NodeMCU plugada na central (USB): funcionou.** A porta precisa estar em modo host; no modo de depuração ela vira dispositivo e a placa não aparece.
 
 ## 3. Arquivos
@@ -69,8 +73,8 @@ Repositório: `~/Documentos/carro-rav4/launcher-carro` (Linux), publicado em htt
 ## 6. Próximo passo
 
 1. Arthur usar a v0.1 no carro e dizer o que ajustar (tamanhos, cores, o que falta na tela inicial).
-2. Definir o Launcher RAV4 como tela inicial padrão (Ajustes → Escolher a tela inicial padrão, ou HOME → escolher) e conferir se o HOME do volante volta para ele.
-3. Cartão de mídia mostrando a música tocando (precisa de permissão de acesso às notificações / MediaSession).
+2. Ligar "Acesso a notificações" para o Launcher RAV4 e conferir a música no cartão (Spotify e Música da FYT).
+3. Definir o Launcher RAV4 como tela inicial padrão (Ajustes → Tela inicial padrão → Escolher, ou HOME → escolher) e conferir se o HOME do volante volta para ele.
 4. Testar no carro andando (o leitor USB já funciona na central).
 5. Telas da v2: Veículo, Telefone, Som, demais temas e animação de boas-vindas.
 6. Ajustar o protótipo para 1280x720.
