@@ -35,7 +35,8 @@ Decisões que valem para todo o projeto:
   - Tela **Veículo** (`ui/TelaVeiculo.kt`): RAV4 visto de cima com portas abrindo, conta-giros 0–7000 (faixa vermelha a partir de 6000), cartão 4WD LOCK e lista com todos os campos do leitor ("—" quando não vem).
   - **Temas** Rubi, Safira e Clássico 2013 (botões e cartões com brilho de vidro, fundo com luz laranja). Em Ajustes: "Tema" (Automático/Claro/Escuro) e "Cores especiais".
   - **Bússola no 4WD LOCK** (abaixo de 40 km/h, chave em Ajustes): a central não tem bússola magnética, então a direção vem do GPS (`sistema/Bussola.kt`), só com o carro andando. Pede a permissão de localização na primeira vez.
-  - **Som** (Ajustes → Som e equalizador): equalizador do Android na sessão 0 (5 faixas, predefinições; testado: o launcher fica com o controle), volume da mídia e atalho para `com.syu.eq` (balanço, fader, loudness e subwoofer são do módulo de áudio da FYT, sem API).
+  - **Volume:** na FYT o volume é do módulo de áudio (MCU). O `STREAM_MUSIC` do Android fica parado (estava 0 com a central mostrando 2) e a tecla de volume do Android não muda o da central. Por isso o launcher **não tem** controle de volume; usar o volante. Controlar pelo `com.syu.ms` exigiria descobrir o protocolo da FYT.
+  - **Som** (Ajustes → Som e equalizador): equalizador do Android na sessão 0 (5 faixas, predefinições; testado: as faixas mudam e o launcher fica com o controle; falta ouvir se muda o som) e atalho para `com.syu.eq` (balanço, fader, loudness e subwoofer são do módulo de áudio da FYT, sem API).
   - **Telefone**: teclado próprio que liga por `com.syu.bt` (atende `CALL`/`DIAL` de `tel:`) e atalhos para Contatos, Recentes, Favoritos e Pareamento (ações `com.syu.bt.act.ActBtContact`, `com.syu.bt`, `com.syu.bt.favrorite`, `com.syu.bt.act.ActBtPairDevices`). A FYT não expõe agenda nem estado de chamada (nada no ContactsProvider, Telecom vazio).
   - **Boas-vindas** (`ui/BoasVindas.kt`) quando a ignição liga, no máximo uma vez a cada 5 min. O simulador tem chave de ignição.
   - **Testado com a NodeMCU plugada na central (USB): funcionou.** A porta precisa estar em modo host; no modo de depuração ela vira dispositivo e a placa não aparece.
@@ -83,5 +84,5 @@ Repositório: `~/Documentos/carro-rav4/launcher-carro` (Linux), publicado em htt
 2. Conferir a música no cartão com algo tocando (Spotify, Música da FYT, Bluetooth) e o HOME do volante.
 3. Testar no carro andando (o leitor USB já funciona na central).
 4. Chamada recebida em cima da tela: investigar com uma ligação de verdade (logcat, broadcasts de `com.syu.ms`/`com.syu.bt`, notificações) como a FYT avisa a chamada.
-5. Conferir na central: tema Clássico 2013, bússola andando, se o equalizador muda o som de verdade e se o teclado liga.
+5. Conferir na central: bússola andando (liberar a permissão de localização), se o equalizador muda o som de verdade e se o teclado completa uma ligação. Temas, Telefone e Som já foram vistos na tela.
 6. Ajustar o protótipo para 1280x720.

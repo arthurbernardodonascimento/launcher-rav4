@@ -32,7 +32,7 @@ class Som {
         tentou = true
         return try {
             eq = Equalizer(0, 0).apply { enabled = true }
-            publicar(); true
+            publicar(try { eq?.currentPreset?.toInt()?.takeIf { it >= 0 } } catch (_: Exception) { null }); true
         } catch (_: Exception) { false }
     }
 

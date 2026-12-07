@@ -127,9 +127,8 @@ fun BarraStatus(conexao: Conexao, ign: Boolean?) {
 fun BarraInferior(e: EstadoCarro) {
     val c = LocalCores.current
     val ctx = LocalContext.current
-    var volume by remember { mutableStateOf(Sistema.volume(ctx)) }
-    // O volume também muda pelo volante; relê de tempos em tempos.
-    LaunchedEffect(Unit) { while (true) { volume = Sistema.volume(ctx); delay(700) } }
+    // Sem controle de volume aqui: na FYT o volume é do módulo de áudio (MCU), não do Android
+    // (o STREAM_MUSIC fica parado enquanto a central mostra outro valor). Use o volante.
 
     Row(
         Modifier.fillMaxWidth().height(64.dp).padding(start = 12.dp, end = 16.dp, bottom = 10.dp),
@@ -170,12 +169,6 @@ fun BarraInferior(e: EstadoCarro) {
             }
         } else {
             Spacer(Modifier.weight(1f))
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BotaoRedondo(Icones.menos, 48.dp) { Sistema.mudarVolume(ctx, -1); volume = Sistema.volume(ctx) }
-            Text("$volume", Modifier.width(36.dp), style = TextStyle(color = c.texto, fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center))
-            BotaoRedondo(Icones.mais, 48.dp) { Sistema.mudarVolume(ctx, +1); volume = Sistema.volume(ctx) }
         }
     }
 }

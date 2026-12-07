@@ -96,11 +96,10 @@ fun TelaSom(som: Som, voltar: () -> Unit) {
             }
         }
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            CartaoVolume(Modifier.fillMaxWidth())
             Cartao(Modifier.weight(1f).fillMaxWidth()) {
                 Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("BALANÇO, FADER E MAIS", style = estiloRotulo())
-                    Text("Balanço, fader, loudness e subwoofer são do módulo de áudio da central e ficam no app de som dela.",
+                    Text("VOLUME, BALANÇO E FADER", style = estiloRotulo())
+                    Text("Volume, balanço, fader, loudness e subwoofer são do módulo de áudio da central: use os botões do volante ou o app de som dela.",
                         style = TextStyle(color = c.apagado, fontSize = 16.sp))
                     Spacer(Modifier.weight(1f))
                     Text("Abrir som da central", Modifier.clip(CircleShape).background(c.selecionado)
@@ -108,28 +107,6 @@ fun TelaSom(som: Som, voltar: () -> Unit) {
                         .padding(horizontal = 20.dp, vertical = 12.dp),
                         style = TextStyle(color = c.textoSelecionado, fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CartaoVolume(modifier: Modifier) {
-    val c = LocalCores.current
-    val ctx = LocalContext.current
-    var vol by remember { mutableStateOf(Sistema.volume(ctx)) }
-    val max = remember { Sistema.volumeMax(ctx) }
-    LaunchedEffect(Unit) { while (true) { vol = Sistema.volume(ctx); delay(700) } }
-    Cartao(modifier) {
-        Column(Modifier.padding(22.dp)) {
-            Text("VOLUME DA MÍDIA", style = estiloRotulo())
-            Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                BotaoRedondo(Icones.menos, 48.dp) { Sistema.mudarVolume(ctx, -1); vol = Sistema.volume(ctx) }
-                Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(c.linha)) {
-                    Box(Modifier.fillMaxWidth(if (max > 0) vol / max.toFloat() else 0f).fillMaxHeight().background(c.destaque))
-                }
-                BotaoRedondo(Icones.mais, 48.dp) { Sistema.mudarVolume(ctx, +1); vol = Sistema.volume(ctx) }
-                Text("$vol", Modifier.width(40.dp), style = TextStyle(color = c.texto, fontSize = 22.sp, fontWeight = FontWeight.SemiBold))
             }
         }
     }
