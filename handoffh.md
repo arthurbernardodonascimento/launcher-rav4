@@ -22,6 +22,7 @@ Ler os dados do carro (marcha, farol, portas, 4WD LOCK, velocidade, rotação, c
 | `docs/dados-do-carro.md` | Formato JSON por linha entre leitor CAN e launcher (commitado) |
 | `firmware/teste-modulo/` | Teste de bancada: MCP2515 em loopback, confere SPI. **Não usar no carro** |
 | `firmware/escuta-can/` | Firmware de mapeamento, somente leitura, comandos pela serial (ver cabeçalho do `.ino`) |
+| `firmware/leitor-can/` | **Firmware de envio 0.2.1**: traduz os IDs do mapa e manda o JSON do contrato (USB 115200 + Wi-Fi AP `RAV4-CAN`, WebSocket `ws://192.168.4.1:81/`). **Gravado e testado no carro (2026-12-07, chave em ON, motor desligado)**: JSON válido, campos aparecem conforme os IDs chegam. Trocar `WIFI_SENHA` antes de usar |
 | `docs/mapa-can.md` | **Mapa da rede CAN**: IDs, bytes, bits e fórmulas; tabela "Para o launcher" e pendências |
 | `handoff.md` | Handoff da parte de software (outra frente; não mexer) |
 
@@ -70,7 +71,8 @@ Regra: nunca chamar `setNormalMode()` com o módulo no carro (modo normal envia 
 3. **Posto**: `l` antes e depois de abastecer (combustível). Temperatura externa: 2º ponto com o painel em outro valor.
 4. Bateria: repetir ligado/desligado depois de `i` (sem ignorados).
 5. Commitar firmware + `docs/mapa-can.md` + README + este arquivo (Arthur pediu commit só depois do carro).
-6. **Firmware de envio**: ler os IDs da tabela "Para o launcher" do mapa e mandar JSON (`docs/dados-do-carro.md`) pela serial e Wi-Fi/WebSocket. Já dá para começar com o que está confirmado.
+6. **Firmware de envio** (`firmware/leitor-can`, feito): gravar, conferir o JSON no monitor e no carro. Envia `ign`, `rpm`, `cambio`, `lock4`, `farol`, `portas`, `capo`, `freio`, `freio_mao`, `ac` e `vel` (flag `ENVIAR_VEL`, falta confirmar andando). Omite `marcha`, `comb`, temperaturas, `bateria` e `falhas`. Campo some se o ID ficar 3 s sem chegar; rede parada 2 s = `ign:false`.
+   No app (outra frente): falta uma `FonteDados` USB (usb-serial-for-android, CH340/CP2102, 115200) e/ou WebSocket.
 7. Depois: conversor mini560/LM2596 + porta-fusível 2 A para alimentar pelo pino 16.
 
 Commits levam o trailer `Co-authored-by: Claude <noreply@anthropic.com>`. Enviar ao GitHub só quando o Arthur pedir.

@@ -45,7 +45,7 @@ Todas têm o campo `t` (tipo).
 
 ```json
 {"t":"estado","ign":true,"vel":48,"rpm":1850,"cambio":"D","marcha":3,
- "lock4":false,"farol":"baixo","portas":{"mot":false,"pas":false,"te":false,"td":false,"mala":false},
+ "lock4":false,"farol":"baixo","portas":{"mot":false,"pas":false,"te":false,"td":false,"mala":false},"capo":false,
  "freio":false,"freio_mao":false,"comb":62,"temp_motor":88,"temp_ext":24,"bateria":14.1,"ac":true}
 ```
 
@@ -59,6 +59,7 @@ Todas têm o campo `t` (tipo).
 | `lock4` | booleano | 4WD LOCK ligado | Selo 4WD LOCK e bússola |
 | `farol` | texto | `"off"`, `"lanterna"`, `"baixo"`, `"alto"` | Tema dia/noite e brilho noturno |
 | `portas` | objeto | `mot`, `pas`, `te`, `td`, `mala` (verdadeiro = aberta) | Carro da tela Veículo e alerta de porta |
+| `capo` | booleano | capô aberto | Alerta, barra inferior e desenho do carro (fora de `portas` porque vem de outro quadro CAN, 1×/s) |
 | `freio` | booleano | pedal de freio pressionado | Reservado |
 | `freio_mao` | booleano | freio de mão puxado | Alerta |
 | `comb` | número | % do tanque (0–100) | Barra de combustível; reserva abaixo de 12% |
@@ -88,3 +89,4 @@ Enquanto o leitor não existe, o launcher usa um **simulador** que gera mensagen
 | Versão | Mudança |
 |---|---|
 | 1 | Primeira versão. |
+| 1 | Campo novo `capo` (2026-12-07). Campo a mais não muda a versão: quem não conhece, ignora. |

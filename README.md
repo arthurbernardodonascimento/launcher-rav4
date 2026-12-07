@@ -10,6 +10,8 @@ Launcher Android sob medida para a central multimídia (1280x720, Android 8.1) d
 | `prototipo/versoes-anteriores/` | Versões antigas do protótipo, para comparação. |
 | `firmware/teste-modulo/` | Teste de bancada do ESP8266 + MCP2515 (loopback, sem carro). |
 | `firmware/escuta-can/` | Firmware de mapeamento: escuta a rede CAN em modo somente leitura e mostra pela serial o que muda. |
+| `firmware/leitor-can/` | Firmware de uso: lê a rede (somente leitura) e envia ao launcher o JSON de `docs/dados-do-carro.md` por USB serial e Wi-Fi/WebSocket. |
+| `docs/mapa-can.md` | Mapa dos IDs CAN do carro (bytes, bits, fórmulas). |
 | `android/` | App launcher em Kotlin + Jetpack Compose (v0.1: tela inicial, Apps, Ajustes e simulador). |
 | `docs/dados-do-carro.md` | Formato das mensagens que o leitor CAN envia ao launcher. |
 
