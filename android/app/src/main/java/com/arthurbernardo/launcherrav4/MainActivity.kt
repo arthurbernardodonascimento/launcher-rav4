@@ -1,0 +1,150 @@
+package com.arthurbernardo.launcherrav4
+
+import android.app.Application
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.arthurbernardo.launcherrav4.data.RepositorioCarro
+import com.arthurbernardo.launcherrav4.data.Simulador
+import com.arthurbernardo.launcherrav4.sistema.AppInstalado
+import com.arthurbernardo.launcherrav4.sistema.AppsCentral
+import com.arthurbernardo.launcherrav4.sistema.Sistema
+import com.arthurbernardo.launcherrav4.ui.BarraInferior
+import com.arthurbernardo.launcherrav4.ui.BarraStatus
+import com.arthurbernardo.launcherrav4.ui.Icones
+import com.arthurbernardo.launcherrav4.ui.ItemMenu
+import com.arthurbernardo.launcherrav4.ui.LocalCores
+import com.arthurbernardo.launcherrav4.ui.MenuLateral
+import com.arthurbernardo.launcherrav4.ui.Pagina
+import com.arthurbernardo.launcherrav4.ui.Tema
+import com.arthurbernardo.launcherrav4.ui.TelaAjustes
+import com.arthurbernardo.launcherrav4.ui.TelaApps
+import com.arthurbernardo.launcherrav4.ui.TelaInicio
+import com.arthurbernardo.launcherrav4.ui.TemaRav4
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+
+class LauncherViewModel(app: Application) : AndroidViewModel(app) {
+    private val prefs = app.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
+
+    val simulador = Simulador()
+    val carro = RepositorioCarro(viewModelScope).apply { conectar(simulador) }
+
+    val pagina = MutableStateFlow(Pagina.INICIO)
+    val tema = MutableStateFlow(Tema.valueOf(prefs.getString("tema", Tema.CLARO.name) ?: Tema.CLARO.name))
+    val modoFoco = MutableStateFlow(prefs.getBoolean("modo_foco", true))
+    val apps = MutableStateFlow<List<AppInstalado>?>(null)
+
+    fun mudarTema(t: Tema) { tema.value = t; prefs.edit().putString("tema", t.name).apply() }
+    fun mudarModoFoco(v: Boolean) { modoFoco.value = v; prefs.edit().putBoolean("modo_foco", v).apply() }
+
+    fun recarregarApps() = viewModelScope.launch(Dispatchers.IO) {
+        apps.value = Sistema.listarApps(getApplication())
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    private val vm: LauncherViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        telaCheia()
+        // Launcher: o botão voltar leva ao Início e nunca fecha o app.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { vm.pagina.value = Pagina.INICIO }
+        })
+        setContent { Launcher(vm) }
+    }
+
+    // Botão HOME (ou HOME do volante) com o launcher já aberto: volta para o Início.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) vm.pagina.value = Pagina.INICIO
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) telaCheia()
+    }
+
+    private fun telaCheia() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+}
+
+@Composable
+private fun Launcher(vm: LauncherViewModel) {
+    val ctx = LocalContext.current
+    val tema by vm.tema.collectAsStateWithLifecycle()
+    val pagina by vm.pagina.collectAsStateWithLifecycle()
+    val estado by vm.carro.estado.collectAsStateWithLifecycle()
+    val conexao by vm.carro.conexao.collectAsStateWithLifecycle()
+    val modoFoco by vm.modoFoco.collectAsStateWithLifecycle()
+    val apps by vm.apps.collectAsStateWithLifecycle()
+    val sim by vm.simulador.controles.collectAsStateWithLifecycle()
+    val info by vm.carro.info.collectAsStateWithLifecycle()
+    val falhas by vm.carro.falhas.collectAsStateWithLifecycle()
+
+    LaunchedEffect(pagina) { if (pagina == Pagina.APPS) vm.recarregarApps() }
+
+    val menu = listOf(
+        ItemMenu("Início", Icones.inicio, Pagina.INICIO),
+        ItemMenu("Mapa", Icones.mapa) { Sistema.abrir(ctx, AppsCentral.mapa, "Mapa") },
+        ItemMenu("Mídia", Icones.musica) { Sistema.abrir(ctx, AppsCentral.musica, "Música") },
+        ItemMenu("Rádio", Icones.radio) { Sistema.abrir(ctx, AppsCentral.radio, "Rádio") },
+        ItemMenu("Telefone", Icones.telefone) { Sistema.abrir(ctx, AppsCentral.telefone, "Telefone") },
+        ItemMenu("Apps", Icones.apps, Pagina.APPS),
+        ItemMenu("Ajustes", Icones.ajustes, Pagina.AJUSTES),
+    )
+    val projecao = ItemMenu("Projeção", Icones.projecao) { Sistema.abrir(ctx, AppsCentral.projecao, "CarLink") }
+
+    TemaRav4(tema) {
+        val c = LocalCores.current
+        Row(Modifier.fillMaxSize().background(c.fundo)) {
+            MenuLateral(menu, projecao, pagina) { item ->
+                item.pagina?.let { vm.pagina.value = it }
+                item.acao?.invoke()
+            }
+            Column(Modifier.weight(1f)) {
+                BarraStatus(conexao)
+                Crossfade(pagina, Modifier.weight(1f), animationSpec = tween(250), label = "pagina") { p ->
+                    when (p) {
+                        Pagina.INICIO -> TelaInicio(estado, modoFoco)
+                        Pagina.APPS -> TelaApps(apps)
+                        Pagina.AJUSTES -> TelaAjustes(
+                            tema, vm::mudarTema, modoFoco, vm::mudarModoFoco,
+                            sim, vm.simulador::alterar, info, falhas,
+                        )
+                    }
+                }
+                BarraInferior(estado)
+            }
+        }
+    }
+}

@@ -2,7 +2,7 @@
 
 ## 1. Objetivo
 
-Criar um launcher Android com cara de original de fábrica para a central multimídia (1024x600) de um **Toyota RAV4 2013**, mostrando dados do carro lidos da rede CAN.
+Criar um launcher Android com cara de original de fábrica para a central multimídia (1280x720) de um **Toyota RAV4 2013**, mostrando dados do carro lidos da rede CAN.
 
 Esta frente cuida **só do software**: protótipo HTML, app Android (Kotlin + Jetpack Compose) e a recepção dos dados do carro. Hardware e firmware (ESP8266 + MCP2515) ficam em outra frente.
 
@@ -15,13 +15,18 @@ Decisões que valem para todo o projeto:
 
 ## 2. Onde parou
 
-- Protótipo na **v4**, já no GitHub.
-- Formato dos dados entre o leitor CAN e o launcher definido em `docs/dados-do-carro.md`. Esse arquivo e a linha nova no README **ainda não foram commitados**.
-- App Android ainda não começou. Também não se sabe o chip nem a versão do Android da central.
+- Protótipo na **v4**, já no GitHub (desenhado em 1024x600).
+- Central identificada por adb: FYT/SYU, chip **SC7731E** (4x Cortex-A7, 32 bits), **1,5 GB** de RAM, **Android 8.1 (API 27)**, tela **1280x720 a 160 dpi** (= 1280x720 dp). Launcher de fábrica: `com.android.launcher2`. Apps da central: `com.syu.music`, `com.syu.radio`, `com.syu.bt`, `com.syu.carlink`, `com.syu.settings`, `com.google.android.apps.maps`.
+- **App Android v0.1** em `android/`, instalado e testado na central (ainda como app comum, não como tela inicial padrão):
+  - Menu lateral (Início, Mapa, Mídia, Rádio, Telefone, Apps, Ajustes, Projeção). Mapa, Mídia, Rádio, Telefone e Projeção abrem os apps da central.
+  - Início: velocímetro em Canvas, marchas P R N D S com número, selo e marca de 40 km/h do 4WD LOCK, alertas, modo foco acima de 80 km/h, cartão de mídia (botões mandam teclas de mídia; não mostra a música tocando).
+  - Barra inferior: temperatura externa, A/C, portas, combustível e volume real da central.
+  - Apps: grade com todos os apps instalados. Ajustes: tema Claro/Escuro, modo foco, escolher tela inicial, controles do simulador.
+  - Dados: `data/Protocolo.kt` lê o formato de `docs/dados-do-carro.md`; `data/Simulador.kt` gera essas mesmas linhas; `RepositorioCarro` zera tudo após 3 s sem mensagem.
 
 ## 3. Arquivos
 
-Repositório: `Documents\Projetos\carro-rav4\launcher-carro`, publicado em https://github.com/arthurbernardodonascimento/launcher-rav4 (público), branch `main`.
+Repositório: `~/Documentos/carro-rav4/launcher-carro` (Linux), publicado em https://github.com/arthurbernardodonascimento/launcher-rav4 (público), branch `main`.
 
 | Arquivo | O que é |
 |---|---|
@@ -29,7 +34,7 @@ Repositório: `Documents\Projetos\carro-rav4\launcher-carro`, publicado em https
 | `prototipo/versoes-anteriores/` | Versões v1 a v4 |
 | `docs/dados-do-carro.md` | Formato JSON das mensagens do leitor CAN (`ola`, `estado`, `falhas`) |
 | `README.md` | Descrição, telas, teclas do protótipo e etapas |
-| `android/` | App Android (vazio) |
+| `android/` | App Android v0.1 (Kotlin + Compose, minSdk 27). Compilar: `./gradlew assembleRelease` |
 | `firmware-esp32/` | Firmware (outra frente; a pasta manteve o nome antigo, mas o hardware agora é ESP8266) |
 
 ## 4. O que mudou
@@ -58,8 +63,9 @@ Repositório: `Documents\Projetos\carro-rav4\launcher-carro`, publicado em https
 
 ## 6. Próximo passo
 
-1. Commitar `docs/dados-do-carro.md`, a linha nova no README e este `handoff.md`, e enviar ao GitHub se o Arthur aprovar.
-2. Descobrir o chip e a versão do Android da central (em Configurações → Sobre). Isso define o `minSdk` do app.
-3. Começar o app Android em `android/`:
-   - tela inicial em Compose, seguindo o protótipo v4;
-   - camada de dados lendo o formato de `docs/dados-do-carro.md`, com simulador.
+1. Arthur usar a v0.1 no carro e dizer o que ajustar (tamanhos, cores, o que falta na tela inicial).
+2. Definir o Launcher RAV4 como tela inicial padrão (Ajustes → Escolher a tela inicial padrão, ou HOME → escolher) e conferir se o HOME do volante volta para ele.
+3. Cartão de mídia mostrando a música tocando (precisa de permissão de acesso às notificações / MediaSession).
+4. Fonte de dados real: USB serial (ESP8266 ligado na central) ou WebSocket, implementando `FonteDados`.
+5. Telas da v2: Veículo, Telefone, Som, demais temas e animação de boas-vindas.
+6. Ajustar o protótipo para 1280x720.

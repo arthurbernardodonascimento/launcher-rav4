@@ -1,6 +1,6 @@
 # Launcher RAV4
 
-Launcher Android sob medida para a central multimídia (1024x600) de um Toyota RAV4 2013, com dados do carro lidos da rede CAN por um ESP8266.
+Launcher Android sob medida para a central multimídia (1280x720, Android 8.1) de um Toyota RAV4 2013, com dados do carro lidos da rede CAN por um ESP8266.
 
 ## Estrutura
 
@@ -10,7 +10,7 @@ Launcher Android sob medida para a central multimídia (1024x600) de um Toyota R
 | `prototipo/versoes-anteriores/` | Versões antigas do protótipo, para comparação. |
 | `firmware/teste-modulo/` | Teste de bancada do ESP8266 + MCP2515 (loopback, sem carro). |
 | `firmware/escuta-can/` | Firmware de mapeamento: escuta a rede CAN em modo somente leitura e mostra pela serial o que muda. |
-| `android/` | App launcher em Kotlin + Jetpack Compose (a fazer). |
+| `android/` | App launcher em Kotlin + Jetpack Compose (v0.1: tela inicial, Apps, Ajustes e simulador). |
 | `docs/dados-do-carro.md` | Formato das mensagens que o leitor CAN envia ao launcher. |
 
 ## Arquitetura
@@ -25,7 +25,7 @@ Carro (CAN) ──► tomada OBD2 ──► divisor ──┬──► módulo C
 
 ## Protótipo
 
-Protótipo interativo em HTML, CSS e JavaScript puro: um único arquivo, sem dependências. Ele reproduz a tela de 1024x600 da central e serve de referência visual e de comportamento para o app Android. Basta abrir `prototipo/index.html` no navegador; a tela se ajusta à janela.
+Protótipo interativo em HTML, CSS e JavaScript puro: um único arquivo, sem dependências. Ele foi desenhado em 1024x600 (a central real tem 1280x720) e serve de referência visual e de comportamento para o app Android. Basta abrir `prototipo/index.html` no navegador; a tela se ajusta à janela.
 
 ### Telas
 
@@ -92,13 +92,25 @@ O protótipo em HTML (`prototipo/`), incluindo todas as versões, foi feito com 
 
 Projeto de Arthur Bernardo, desenvolvido em parceria com o Claude (Anthropic).
 
+## Compilar e instalar o app
+
+Precisa do JDK 17+ e do Android SDK. Com a central ligada por USB e a depuração USB ativa:
+
+```bash
+cd android
+./gradlew assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+Use sempre o APK **release**: o chip da central é fraco e a versão de depuração fica lenta.
+
 ## Etapas
 
 | # | Etapa | Situação |
 |---|---|---|
 | 1 | Protótipo da interface em HTML | 🔄 Em andamento (v4) |
-| 2 | Identificar a central (chip, versão do Android) e o modelo do módulo CAN | ⏳ Pendente |
+| 2 | Identificar a central (chip, versão do Android) e o modelo do módulo CAN | 🔄 Central identificada: FYT/SYU, SC7731E, Android 8.1, 1280x720 |
 | 3 | Montar o hardware: ESP8266 + módulo CAN MCP2515 (o ESP8266 não tem controlador CAN próprio) | ✅ Montado e testado na bancada |
 | 4 | Firmware de leitura para mapear as mensagens CAN do carro | 🔄 Firmware pronto; falta testar no carro |
-| 5 | App launcher em Kotlin + Jetpack Compose, a partir do protótipo | ⏳ Pendente |
+| 5 | App launcher em Kotlin + Jetpack Compose, a partir do protótipo | 🔄 v0.1 instalada e testada na central com o simulador |
 | 6 | Firmware final integrado ao app e testes no carro | ⏳ Pendente |

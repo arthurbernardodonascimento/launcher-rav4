@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.LauncherRAV4" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fundo</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:statusBarColor">@color/fundo</item>
+        <item name="android:navigationBarColor">@color/fundo</item>
+    </style>
+    <color name="fundo">#EEF1F4</color>
+    <color name="icone_fundo">#11161C</color>
+</resources>
