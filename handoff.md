@@ -17,7 +17,7 @@ Decisões que valem para todo o projeto:
 
 - Protótipo na **v4**, já no GitHub (desenhado em 1024x600).
 - Central identificada por adb: FYT/SYU, chip **SC7731E** (4x Cortex-A7, 32 bits), **1,5 GB** de RAM, **Android 8.1 (API 27)**, tela **1280x720 a 160 dpi** (= 1280x720 dp). Launcher de fábrica: `com.android.launcher2`. Apps da central: `com.syu.music`, `com.syu.radio`, `com.syu.bt`, `com.syu.carlink`, `com.syu.settings`, `com.google.android.apps.maps`.
-- **App Android v0.1** em `android/`, instalado e testado na central (ainda como app comum, não como tela inicial padrão):
+- **App Android v0.1** em `android/`, instalado e testado na central. **É a tela inicial padrão** (definido por `adb shell cmd package set-home-activity com.arthurbernardo.launcherrav4/.MainActivity`); o botão HOME volta para ele. Acesso a notificações já liberado.
   - Menu lateral (Início, Mapa, Mídia, Rádio, Telefone, Apps, Ajustes, Projeção). Mapa, Mídia, Rádio, Telefone e Projeção abrem os apps da central.
   - Início: velocímetro em Canvas, marchas P R N D S com número, selo e marca de 40 km/h do 4WD LOCK, alertas, modo foco acima de 80 km/h, cartão de mídia (botões mandam teclas de mídia; não mostra a música tocando).
   - Barra inferior: temperatura externa, A/C, portas, combustível e volume real da central.
@@ -73,8 +73,7 @@ Repositório: `~/Documentos/carro-rav4/launcher-carro` (Linux), publicado em htt
 ## 6. Próximo passo
 
 1. Arthur usar a v0.1 no carro e dizer o que ajustar (tamanhos, cores, o que falta na tela inicial).
-2. Ligar "Acesso a notificações" para o Launcher RAV4 e conferir a música no cartão (Spotify e Música da FYT).
-3. Definir o Launcher RAV4 como tela inicial padrão (Ajustes → Tela inicial padrão → Escolher, ou HOME → escolher) e conferir se o HOME do volante volta para ele.
-4. Testar no carro andando (o leitor USB já funciona na central).
-5. Telas da v2: Veículo, Telefone, Som, demais temas e animação de boas-vindas.
-6. Ajustar o protótipo para 1280x720.
+2. Conferir a música no cartão com algo tocando (Spotify, Música da FYT, Bluetooth) e o HOME do volante.
+3. Testar no carro andando (o leitor USB já funciona na central).
+4. Telas da v2: Veículo, Telefone, Som, demais temas e animação de boas-vindas.
+5. Ajustar o protótipo para 1280x720.
