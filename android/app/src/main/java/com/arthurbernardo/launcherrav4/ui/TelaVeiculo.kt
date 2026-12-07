@@ -4,6 +4,9 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -211,6 +214,12 @@ private fun CarroPerfil(portas: Portas?, terra: Float, modifier: Modifier) {
     val lataria = remember { Brush.verticalGradient(0f to Color(0xFF5A626D), .18f to Color(0xFF2A2F36), .55f to Color(0xFF121519), 1f to Color(0xFF07080A), startY = 42f, endY = 166f) }
     val vidro = remember { Brush.verticalGradient(listOf(Color(0xFF090C10), Color(0xFF202A35)), 50f, 96f) }
     val chao = remember { Brush.verticalGradient(listOf(Color(0xFF7A5835), Color(0xFF3B2A19)), 196f, 222f) }
+    // Poeira saindo das rodas no 4WD LOCK. Só anima enquanto o LOCK está ligado (economiza a CPU da central).
+    val tempo = if (terra > 0f) {
+        val t by rememberInfiniteTransition(label = "poeira").animateFloat(
+            0f, 1f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "puff")
+        t
+    } else 0f
 
     Canvas(modifier) {
         val esc = min(size.width / 640f, size.height / 222f)
@@ -252,8 +261,24 @@ private fun CarroPerfil(portas: Portas?, terra: Float, modifier: Modifier) {
                     pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
                 roda(150f, 164f, c.lock.copy(alpha = terra))
                 roda(470f, 164f, c.lock.copy(alpha = terra))
+                if (terra > 0f) poeira(tempo, terra)
             }
         }
+    }
+}
+
+/** Nuvens do protótipo: (x, y, raio, atraso em fração do ciclo de 1,6 s). */
+private val nuvens = listOf(
+    floatArrayOf(528f, 196f, 9f, 0f), floatArrayOf(550f, 189f, 12f, .31f), floatArrayOf(578f, 194f, 8f, .62f),
+    floatArrayOf(206f, 198f, 7f, .31f), floatArrayOf(226f, 191f, 9f, 0f),
+)
+
+/** Cada nuvem cresce de 0,6x a 1,6x, sobe e vai para trás do carro, sumindo (keyframes "puff" do protótipo). */
+private fun DrawScope.poeira(t: Float, terra: Float) {
+    nuvens.forEach { (x, y, r, atraso) ->
+        val p = (t - atraso + 1f) % 1f
+        drawCircle(Color(0xFFA88A63).copy(alpha = .55f * (1f - p) * terra), r * (.6f + p),
+            Offset(x + 26f * p, y - 10f * p))
     }
 }
 
