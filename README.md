@@ -8,7 +8,8 @@ Launcher Android sob medida para a central multimídia (1024x600) de um Toyota R
 |---|---|
 | `prototipo/` | Protótipo interativo em HTML. Abra `prototipo/index.html` no navegador. |
 | `prototipo/versoes-anteriores/` | Versões antigas do protótipo, para comparação. |
-| `firmware-esp32/` | Firmware do ESP8266 que escuta a rede CAN (a fazer). A pasta manteve o nome antigo. |
+| `firmware/teste-modulo/` | Teste de bancada do ESP8266 + MCP2515 (loopback, sem carro). |
+| `firmware/escuta-can/` | Firmware de mapeamento: escuta a rede CAN em modo somente leitura e mostra pela serial o que muda. |
 | `android/` | App launcher em Kotlin + Jetpack Compose (a fazer). |
 | `docs/dados-do-carro.md` | Formato das mensagens que o leitor CAN envia ao launcher. |
 
@@ -97,7 +98,7 @@ Projeto de Arthur Bernardo, desenvolvido em parceria com o Claude (Anthropic).
 |---|---|---|
 | 1 | Protótipo da interface em HTML | 🔄 Em andamento (v4) |
 | 2 | Identificar a central (chip, versão do Android) e o modelo do módulo CAN | ⏳ Pendente |
-| 3 | Montar o hardware: ESP8266 + módulo CAN MCP2515 (o ESP8266 não tem controlador CAN próprio) | ⏳ Pendente |
-| 4 | Firmware de leitura para mapear as mensagens CAN do carro | ⏳ Pendente |
+| 3 | Montar o hardware: ESP8266 + módulo CAN MCP2515 (o ESP8266 não tem controlador CAN próprio) | ✅ Montado e testado na bancada |
+| 4 | Firmware de leitura para mapear as mensagens CAN do carro | 🔄 Firmware pronto; falta testar no carro |
 | 5 | App launcher em Kotlin + Jetpack Compose, a partir do protótipo | ⏳ Pendente |
 | 6 | Firmware final integrado ao app e testes no carro | ⏳ Pendente |
